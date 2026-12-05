@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8c1d24">
+<title>Müvekkil Portalı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, resmi, güven veren bir hukuk bürosu
+   IDEA: büronun antetli kağıdı ve dosya kapağı
+   PICTURE: her ekranın kendisi; dosya kartları ve zaman çizelgesi
+   COLOUR+TYPE: beyaz zemin, mürekkep siyahı, bordo mühür vurgusu; Newsreader başlık, Inter metin
+   LAYOUT: masaüstünde koyu yan menü, telefonda alt sekme çubuğu */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121316);--surf:light-dark(#f6f5f3,#1b1d21);--surf2:light-dark(#ecebe8,#24272c);
+--ink:light-dark(#17181c,#eceae6);--mute:light-dark(#5f6168,#a2a4ab);--line:light-dark(#e2e0dc,#2e3137);
+--acc:light-dark(#8c1d24,#e3666c);--acc-ink:#fff;--accbg:light-dark(#f7e9ea,#3a1d20);
+--ok:light-dark(#1f6b45,#6fd19c);--okbg:light-dark(#e5f3ea,#173426);--warn:light-dark(#8a5a00,#f0c060);--warnbg:light-dark(#fbf1dc,#3a2e12);
+--side:#1b1c20;--side-ink:#e9e7e3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:24px}h3{font-size:19px}
+a{color:var(--acc)}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* auth */
+.auth{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.auth-art{background:var(--side);color:var(--side-ink);padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-art svg{position:absolute;right:-60px;bottom:-40px;width:min(520px,80%);opacity:.95}
+.auth-art h1{font-size:clamp(32px,4.5vw,52px);max-width:12ch;position:relative}
+.auth-art p{color:#b9b6b0;max-width:36ch;position:relative}
+.seal{width:44px;height:44px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-family:Newsreader,serif;font-weight:600;font-size:20px}
+.auth-form{display:grid;place-items:center;padding:32px 20px}
+.auth-card{width:100%;max-width:400px}
+.auth-card h2{margin-bottom:6px}
+.seg{display:flex;gap:4px;background:var(--surf);border-radius:10px;padding:4px;margin:20px 0}
+.seg button{flex:1;border:0;background:none;padding:10px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--mute);min-height:44px}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+@media(max-width:760px){.auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}.auth-art{min-height:220px}.auth-art svg{width:260px;right:-40px;bottom:-60px;opacity:.5}}
+
+/* form */
+label.f{display:block;margin-bottom:14px}
+label.f span{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+input.i,select.i,textarea.i{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea.i{min-height:96px;resize:vertical}
+.i:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.s{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.g{border-color:transparent;background:transparent}
+.btn.d{color:var(--acc)}
+.btn:disabled{opacity:.55;cursor:wait}
+.w100{width:100%}
+.err{color:var(--acc);font-size:14px;min-height:20px}
+.hint{color:var(--mute);font-size:14px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:var(--side-ink);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 20px}
+.brand b{font-family:Newsreader,serif;font-size:18px;font-weight:600;line-height:1.15;display:block}
+.brand small{color:#9d9a94;font-size:13px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:#cfccc6;text-decoration:none;font-weight:500;font-size:15px}
+.nav a:hover{background:#26282d}
+.nav a.on{background:#2d2f35;color:#fff}
+.nav a.on svg{color:#ff8a8f}
+.nav svg,.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side .who{margin-top:auto;padding:12px;border-top:1px solid #2d2f35;font-size:14px;color:#9d9a94}
+.side .who b{color:#e9e7e3;display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;gap:10px;padding:14px clamp(16px,3vw,36px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top .t{flex:1;font-weight:600;font-size:15px;color:var(--mute)}
+.iconbtn{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--surf);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.view{padding:clamp(18px,3vw,36px);max-width:1180px;width:100%}
+.mbrand{display:none}
+@media(max-width:860px){
+ .shell{grid-template-columns:1fr}
+ .side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20;flex-direction:row;border-top:1px solid #2d2f35}
+ .side .brand,.side .who{display:none}
+ .nav{display:flex;overflow-x:auto;width:100%;scrollbar-width:none}
+ .nav a{flex:1 0 64px;flex-direction:column;gap:3px;font-size:11px;padding:7px 4px;text-align:center}
+ .main{padding-bottom:84px}
+ .mbrand{display:flex;align-items:center;gap:8px}.mbrand .seal{width:34px;height:34px;font-size:16px}
+ .top .t{font-family:Newsreader,serif;font-size:17px;color:var(--ink)}
+}
+
+/* content */
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.hd p{margin:6px 0 0;color:var(--mute)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.card{background:var(--surf);border-radius:14px;padding:18px 20px}
+.card.w{background:var(--bg);border:1px solid var(--line)}
+.card h3{margin-bottom:10px}
+.kpi{font-family:Newsreader,serif;font-size:clamp(28px,3.4vw,38px);font-weight:600;line-height:1.1;white-space:nowrap}
+.lbl{font-size:13px;color:var(--mute);font-weight:500}
+.hero{background:var(--side);color:var(--side-ink);border-radius:16px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-bottom:18px}
+.hero .lbl{color:#a5a29c}.hero h2{font-size:clamp(22px,3vw,30px);margin:6px 0 8px}.hero p{color:#c9c6c0;margin:0}
+.hero .side2{border-left:1px solid #34363c;padding-left:24px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero .side2{border-left:0;padding-left:0;border-top:1px solid #34363c;padding-top:16px}}
+.list{display:flex;flex-direction:column}
+.row{display:flex;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.row:last-child{border-bottom:0}
+a.row:hover{background:var(--surf)}
+.row .grow{flex:1}
+.row .ttl{font-weight:600}
+.row .sub{font-size:14px;color:var(--mute)}
+.amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--surf2);color:var(--mute)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.red{background:var(--accbg);color:var(--acc)}
+.datebox{width:54px;flex:none;text-align:center;border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:6px 0;line-height:1.1}
+.datebox b{display:block;font-family:Newsreader,serif;font-size:22px}
+.datebox small{font-size:11.5px;color:var(--acc);font-weight:700;text-transform:uppercase}
+.empty{padding:28px 10px;text-align:center;color:var(--mute)}
+.tl{position:relative;margin:8px 0 0;padding-left:22px}
+.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl .it{position:relative;padding:0 0 20px}
+.tl .it::before{content:"";position:absolute;left:-21px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.tl .it:first-child::before{background:var(--acc)}
+.tl .it p{margin:4px 0 0;white-space:pre-wrap}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px 20px;margin:14px 0 4px}
+.meta div span{display:block;font-size:12.5px;color:var(--mute)}
+.meta div b{font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 14px;cursor:pointer;font-size:14px;min-height:38px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.iban{font-variant-numeric:tabular-nums;font-size:clamp(16px,2.4vw,20px);font-weight:600;letter-spacing:.02em;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* chat */
+.chatwrap{display:grid;grid-template-columns:280px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;height:calc(100vh - 190px);min-height:420px}
+.chatwrap.solo{grid-template-columns:1fr}
+.convs{border-right:1px solid var(--line);overflow-y:auto}
+.convs a{display:block;padding:14px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.convs a.on{background:var(--surf)}
+.chat{display:flex;flex-direction:column;min-height:0}
+.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--surf)}
+.b{max-width:78%;padding:10px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.b.me{align-self:flex-end;background:var(--acc);color:#fff;border-color:var(--acc)}
+.b small{display:block;font-size:11.5px;opacity:.7;margin-top:4px}
+.day{align-self:center;font-size:12px;color:var(--mute);margin:6px 0}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--bg)}
+.composer textarea{flex:1;min-height:46px;max-height:140px}
+@media(max-width:760px){.chatwrap{grid-template-columns:1fr;height:calc(100vh - 300px);height:calc(100dvh - 300px)}.chatwrap.has .convs{display:none}.chatwrap:not(.has):not(.solo) .chat{display:none}.convs{border-right:0}}
+
+/* modal + toast */
+.ov{position:fixed;inset:0;background:rgb(10 10 12/.5);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{background:var(--bg);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;padding:22px}
+.modal h3{margin-bottom:16px}
+.modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-size:15px;box-shadow:0 6px 24px rgb(0 0 0/.25);animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
+.loading{padding:60px;text-align:center;color:var(--mute)}
+.search{max-width:320px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div id="app"><div class="loading">Yükleniyor…</div></div>
+<script>
+{
+const SB_URL = 'https://uwuztcqywyiktchdbhbg.supabase.co';
+const SB_KEY = 'sb_publishable_P9zdKmlJZ2LxDxw_8wIyLg_zY3O_lRh';
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+const $app = document.getElementById('app');
+const S = { user:null, profile:null, settings:{}, clientId:null, client:null, unread:0, chan:null, msgChan:null, recovery:false };
+
+/* ---------- helpers ---------- */
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(Number(n)||0);
+const fD = d => d ? new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}) : '';
+const fDT = d => d ? new Date(d).toLocaleString('tr-TR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+const fDue = d => d ? new Date(d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}) : '';
+const fT = d => new Date(d).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const ago = d => { const s=(Date.now()-new Date(d))/1000; if(s<60) return 'az önce'; if(s<3600) return Math.floor(s/60)+' dk önce'; if(s<86400) return Math.floor(s/3600)+' sa önce'; if(s<604800) return Math.floor(s/86400)+' gün önce'; return fD(d); };
+const today = () => { const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
+const toLocalInput = d => { const t=new Date(d); t.setMinutes(t.getMinutes()-t.getTimezoneOffset()); return t.toISOString().slice(0,16); };
+const fromLocalInput = v => v ? new Date(v).toISOString() : null;
+const size = b => b>1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(b/1024))+' KB';
+const MON = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const dbox = d => { const t=new Date(d); return `<div class="datebox"><b>${t.getDate()}</b><small>${MON[t.getMonth()]}</small></div>`; };
+const KIND = {durusma:'Duruşma',gorusme:'Görüşme',son_gun:'Son gün',diger:'Diğer'};
+const CKIND = {vekalet:'Vekalet ücreti',masraf:'Masraf avansı',diger:'Diğer'};
+const MODE = {buro:'Büroda',telefon:'Telefonla',online:'Online'};
+const STATUSES = ['Devam ediyor','Hazırlık','Bilirkişide','Karar aşamasında','İstinafta','Yargıtayda','İcra takibinde','Kapandı'];
+const stPill = s => `<span class="pill ${s==='Kapandı'?'':s==='Devam ediyor'?'ok':'warn'}">${esc(s)}</span>`;
+const chPill = c => c.status==='odendi' ? '<span class="pill ok">Ödendi</span>' : c.client_reported_at ? '<span class="pill warn">Ödeme bildirildi</span>' : (c.due_date && c.due_date < today()) ? '<span class="pill red">Gecikti</span>' : '<span class="pill">Bekliyor</span>';
+const apPill = a => a.status==='onaylandi' ? '<span class="pill ok">Onaylandı</span>' : a.status==='reddedildi' ? '<span class="pill red">Uygun değil</span>' : '<span class="pill warn">Onay bekliyor</span>';
+
+const IC = {
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ folder:'<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ lira:'<path d="M9 4v15c5 0 9-3 9-8"/><path d="M5 11l9-3M5 15l9-3"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
+};
+const ic = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3200); }
+function fail(e){ console.error(e); toast('Bir sorun oluştu: '+(e?.message||e)); }
+
+function modal(html){
+  const ov=document.createElement('div'); ov.className='ov';
+  ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
+  document.addEventListener('keydown',function k(e){ if(e.key==='Escape'){ ov.remove(); document.removeEventListener('keydown',k);} });
+  document.body.appendChild(ov);
+  const first=ov.querySelector('input,select,textarea'); if(first) first.focus();
+  return ov;
+}
+function field(f){
+  const v=f.value ?? '';
+  const req=f.required?' required':'';
+  let inp;
+  if(f.type==='select') inp=`<select class="i" name="${f.name}"${req}>${f.options.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(v)?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+  else if(f.type==='textarea') inp=`<textarea class="i" name="${f.name}"${req}>${esc(v)}</textarea>`;
+  else if(f.type==='file') inp=`<input class="i" type="file" name="${f.name}"${req}>`;
+  else inp=`<input class="i" type="${f.type||'text'}" name="${f.name}" value="${esc(v)}"${req}${f.step?` step="${f.step}"`:''}${f.min!=null?` min="${f.min}"`:''}>`;
+  return `<label class="f"><span>${esc(f.label)}${f.required?' *':''}</span>${inp}${f.hint?`<small class="hint">${esc(f.hint)}</small>`:''}</label>`;
+}
+function form({title, fields, submit='Kaydet', onSubmit}){
+  const ov=modal(`<h3>${esc(title)}</h3><form>${fields.map(field).join('')}<div class="err"></div><div class="foot"><button type="button" class="btn g" data-x>Vazgeç</button><button class="btn p">${esc(submit)}</button></div></form>`);
+  const fm=ov.querySelector('form');
+  ov.querySelector('[data-x]').onclick=()=>ov.remove();
+  fm.onsubmit=async e=>{
+    e.preventDefault();
+    const btn=fm.querySelector('.btn.p'); btn.disabled=true;
+    const vals={}; for(const f of fields){ const el=fm.elements[f.name]; vals[f.name]= f.type==='file' ? el.files[0] : el.value.trim(); }
+    try{ await onSubmit(vals); ov.remove(); }
+    catch(err){ fm.querySelector('.err').textContent=err.message||String(err); btn.disabled=false; }
+  };
+}
+function confirmBox(text, yes, label='Sil'){
+  const ov=modal(`<h3>Emin misiniz?</h3><p>${esc(text)}</p><div class="foot"><button class="btn g" data-n>Vazgeç</button><button class="btn p" data-y>${esc(label)}</button></div>`);
+  ov.querySelector('[data-n]').onclick=()=>ov.remove();
+  ov.querySelector('[data-y]').onclick=async()=>{ ov.remove(); try{ await yes(); }catch(e){ fail(e); } };
+}
+const q = async p => { const {data,error}=await p; if(error) throw error; return data; };
+
+/* ---------- auth ---------- */
+function authView(mode='login'){
+  const s=S.settings;
+  $app.innerHTML=`<div class="auth">
+  <div class="auth-art">
+    <div class="seal">${esc((s.lawyer_name||'Av').replace(/^Av\.?\s*/,'').charAt(0)||'A')}</div>
+    <div><h1>${esc(s.office_name||'Hukuk Bürosu')}</h1><p>${esc(s.lawyer_name||'')} — dosyalarınız, mesajlarınız, belgeleriniz ve ödemeleriniz tek yerde.</p></div>
+    <svg viewBox="0 0 400 300" aria-hidden="true"><g fill="none" stroke-linecap="round">
+      <rect x="70" y="60" width="230" height="200" rx="10" fill="#2a2c31"/><rect x="95" y="40" width="230" height="200" rx="10" fill="#33363c"/>
+      <rect x="120" y="20" width="230" height="210" rx="10" fill="#f4f2ee"/><path d="M145 60h150M145 85h170M145 110h120M145 135h160M145 160h90" stroke="#c9c5bd" stroke-width="7"/>
+      <circle cx="300" cy="190" r="30" fill="#8c1d24"/><circle cx="300" cy="190" r="21" stroke="#c4555b" stroke-width="2"/>
+      <path d="M290 190l7 7 13-14" stroke="#fff" stroke-width="4"/></g></svg>
+  </div>
+  <div class="auth-form"><div class="auth-card" id="ac"></div></div></div>`;
+  renderAuthCard(mode);
+}
+function renderAuthCard(mode){
+  const ac=document.getElementById('ac');
+  if(mode==='recovery'){
+    ac.innerHTML=`<h2>Yeni şifre belirleyin</h2><p class="hint">En az 8 karakter kullanın.</p><form id="af" style="margin-top:18px">${field({name:'p',label:'Yeni şifre',type:'password',required:true})}<div class="err"></div><button class="btn p w100">Şifreyi kaydet</button></form>`;
+    ac.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const p=e.target.p.value; if(p.length<8) return e.target.querySelector('.err').textContent='Şifre en az 8 karakter olmalı.';
+      const {error}=await sb.auth.updateUser({password:p}); if(error) return e.target.querySelector('.err').textContent=error.message; S.recovery=false; toast('Şifreniz güncellendi.'); boot(); };
+    return;
+  }
+  const seg=`<div class="seg"><button data-m="login" class="${mode==='login'?'on':''}">Giriş</button><button data-m="signup" class="${mode==='signup'?'on':''}">Hesap oluştur</button></div>`;
+  let body='';
+  if(mode==='login') body=`${field({name:'e',label:'E-posta',type:'email',required:true})}${field({name:'p',label:'Şifre',type:'password',required:true})}<div class="err"></div><button class="btn p w100">Giriş yap</button><p style="text-align:center"><a href="#" data-m="reset">Şifremi unuttum</a></p>`;
+  if(mode==='signup') body=`${field({name:'n',label:'Ad soyad',required:true})}${field({name:'e',label:'E-posta',type:'email',required:true,hint:'Avukatınıza verdiğiniz e-posta adresini kullanın.'})}${field({name:'p',label:'Şifre (en az 8 karakter)',type:'password',required:true})}<div class="err"></div><button class="btn p w100">Hesap oluştur</button>`;
+  if(mode==='reset') body=`<p class="hint">E-posta adresinize şifre yenileme bağlantısı göndereceğiz.</p>${field({name:'e',label:'E-posta',type:'email',required:true})}<div class="err"></div><button class="btn p w100">Bağlantı gönder</button><p style="text-align:center"><a href="#" data-m="login">Girişe dön</a></p>`;
+  ac.innerHTML=`<h2>${mode==='signup'?'Hesap oluşturun':mode==='reset'?'Şifre yenileme':'Hoş geldiniz'}</h2><p class="hint">Müvekkil ve avukat girişi</p>${mode!=='reset'?seg:''}<form id="af">${body}</form>`;
+  ac.querySelectorAll('[data-m]').forEach(b=>b.onclick=e=>{ e.preventDefault(); renderAuthCard(b.dataset.m); });
+  const fm=ac.querySelector('form'), er=fm.querySelector('.err'), btn=fm.querySelector('.btn.p');
+  fm.onsubmit=async e=>{
+    e.preventDefault(); er.textContent=''; btn.disabled=true;
+    const em=fm.e.value.trim().toLowerCase();
+    try{
+      if(mode==='login'){
+        const {error}=await sb.auth.signInWithPassword({email:em,password:fm.p.value});
+        if(error) throw new Error(error.message.includes('Invalid')?'E-posta veya şifre hatalı.':error.message.includes('confirm')?'Önce e-postanıza gelen onay bağlantısına tıklayın.':error.message);
+      } else if(mode==='signup'){
+        if(fm.p.value.length<8) throw new Error('Şifre en az 8 karakter olmalı.');
+        const {data,error}=await sb.auth.signUp({email:em,password:fm.p.value,options:{data:{full_name:fm.n.value.trim()},emailRedirectTo:location.origin+location.pathname}});
+        if(error) throw error;
+        if(!data.session){ document.getElementById('ac').innerHTML=`<h2>E-postanızı kontrol edin</h2><p>${esc(em)} adresine bir onay bağlantısı gönderdik. Bağlantıya tıkladıktan sonra buradan giriş yapabilirsiniz.</p><button class="btn w100" id="bk">Girişe dön</button>`; document.getElementById('bk').onclick=()=>renderAuthCard('login'); return; }
+      } else {
+        const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+        if(error) throw error; er.style.color='var(--ok)'; er.textContent='Bağlantı gönderildi, e-postanızı kontrol edin.';
+      }
+    }catch(err){ er.textContent=err.message; }
+    btn.disabled=false;
+  };
+}
+
+/* ---------- boot ---------- */
+async function loadSettings(){ try{ let r=await sb.from('settings').select('*').eq('id',1).maybeSingle(); if(r.error) r=await sb.from('settings').select('id,lawyer_name,office_name').eq('id',1).maybeSingle(); if(r.data) S.settings=r.data; }catch(e){} }
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(S.recovery){ authView('recovery'); return; }
+  if(!session){ S.user=null; authView('login'); return; }
+  S.user=session.user;
+  await loadSettings();
+  const {data:prof}=await sb.from('profiles').select('*').eq('id',S.user.id).maybeSingle();
+  S.profile=prof;
+  if(!prof || prof.role==='pending'){ pendingView(); return; }
+  if(prof.role==='client'){ const {data:c}=await sb.from('clients').select('*').eq('user_id',S.user.id).maybeSingle(); S.client=c; S.clientId=c?.id; }
+  subscribe();
+  await refreshBadge();
+  route();
+}
+function pendingView(){
+  $app.innerHTML=`<div class="auth-form" style="min-height:100%"><div class="auth-card"><div class="seal" style="margin-bottom:18px">${ic('users')}</div><h2>Hesabınız eşleştirilmeyi bekliyor</h2><p>${esc(S.user.email)} adresi henüz avukatınızın müvekkil listesinde yok. Avukatınız sizi bu e-posta ile eklediğinde dosyalarınızı burada göreceksiniz.</p><div class="actions"><button class="btn p" id="rf">Tekrar dene</button><button class="btn" id="lo">Çıkış yap</button></div></div></div>`;
+  document.getElementById('rf').onclick=boot; document.getElementById('lo').onclick=logout;
+}
+async function logout(){ if(S.chan) sb.removeChannel(S.chan); if(S.msgChan) sb.removeChannel(S.msgChan); S.chan=S.msgChan=null; await sb.auth.signOut(); location.hash=''; boot(); }
+function subscribe(){
+  if(S.chan) return;
+  S.chan=sb.channel('notif-'+S.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_id=eq.'+S.user.id},p=>{
+    S.unread++; paintBadge(); toast(p.new.title);
+  }).subscribe();
+}
+async function refreshBadge(){ const {count}=await sb.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null); S.unread=count||0; paintBadge(); }
+function paintBadge(){ const b=document.getElementById('bdg'); if(b){ b.textContent=S.unread>9?'9+':S.unread; b.style.display=S.unread?'grid':'none'; } }
+
+/* ---------- shell + routing ---------- */
+const CNAV=[['ana','Ana sayfa','home'],['dosyalar','Dosyalarım','folder'],['mesajlar','Mesajlar','chat'],['belgeler','Belgeler','doc'],['odemeler','Ödemeler','lira'],['randevu','Randevu','cal']];
+const LNAV=[['panel','Panel','grid'],['musteriler','Müvekkiller','users'],['dosyalar','Dosyalar','folder'],['mesajlar','Mesajlar','chat'],['odemeler','Ödemeler','lira'],['takvim','Takvim','cal'],['ayarlar','Ayarlar','gear']];
+const isL = () => S.profile?.role==='lawyer';
+function shell(view, title){
+  const nav=isL()?LNAV:CNAV; const s=S.settings;
+  const base=view.split(':')[0];
+  $app.innerHTML=`<div class="shell"><aside class="side">
+   <div class="brand"><div class="seal">${esc((s.lawyer_name||'A').replace(/^Av\.?\s*/,'').charAt(0))}</div><div><b>${esc(s.office_name||'Hukuk Bürosu')}</b><small>${isL()?'Avukat paneli':'Müvekkil portalı'}</small></div></div>
+   <nav class="nav">${nav.map(n=>`<a href="#${n[0]}" class="${(base===n[0]||(base==='dosya'&&n[0]==='dosyalar')||(base==='musteri'&&n[0]==='musteriler'))?'on':''}">${ic(n[2])}<span>${n[1]}</span></a>`).join('')}</nav>
+   <div class="who"><b>${esc(S.profile.full_name||S.user.email)}</b>${esc(S.user.email)}</div></aside>
+   <div class="main"><header class="top"><div class="mbrand"><div class="seal">${esc((s.lawyer_name||'A').replace(/^Av\.?\s*/,'').charAt(0))}</div></div><div class="t">${esc(title)}</div>
+   <a class="iconbtn" href="#bildirimler" aria-label="Bildirimler">${ic('bell')}<span class="badge" id="bdg" style="display:none"></span></a>
+   <button class="iconbtn" id="lo" aria-label="Çıkış yap" title="Çıkış yap">${ic('out')}</button></header>
+   <section class="view" id="v"><div class="loading">Yükleniyor…</div></section></div></div>`;
+  document.getElementById('lo').onclick=logout; paintBadge();
+  return document.getElementById('v');
+}
+async function route(){
+  if(!S.user || !S.profile) return;
+  if(S.msgChan){ sb.removeChannel(S.msgChan); S.msgChan=null; }
+  const h=decodeURIComponent(location.hash.slice(1)); const [name,param]=h.split('/');
+  const V=isL()?LV:CV; const def=isL()?'panel':'ana';
+  const fn=V[name]||V[def];
+  const navName=V[name]?name:def;
+  const all=[...CNAV,...LNAV,['bildirimler','Bildirimler'],['dosya','Dosya'],['musteri','Müvekkil']];
+  const title=(all.find(n=>n[0]===navName)||[0,''])[1];
+  const v=shell(navName,title);
+  try{ await fn(v,param); }catch(e){ v.innerHTML=`<div class="empty">Sayfa yüklenemedi: ${esc(e.message)}</div>`; console.error(e); }
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- shared views ---------- */
+async function notifView(v){
+  const rows=await q(sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(100));
+  v.innerHTML=`<div class="hd"><div><h1>Bildirimler</h1><p>Son gelişmeler ve hatırlatmalar</p></div>${rows.length?'<button class="btn" id="ra">Tümünü okundu yap</button>':''}</div>
+  <div class="card w list">${rows.length?rows.map(n=>`<a class="row" href="#${esc(n.link.replace(':','/'))}" data-id="${esc(n.id)}"><div class="grow"><div class="ttl">${n.read_at?'':'<span class="pill red" style="margin-right:6px">Yeni</span>'}${esc(n.title)}</div><div class="sub">${esc(n.body)}</div></div><div class="sub">${ago(n.created_at)}</div></a>`).join(''):'<div class="empty">Henüz bildirim yok.</div>'}</div>`;
+  const ra=document.getElementById('ra');
+  if(ra) ra.onclick=async()=>{ await sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null); S.unread=0; route(); };
+  v.querySelectorAll('a.row').forEach(a=>a.addEventListener('click',()=>{ sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',a.dataset.id).then(refreshBadge); }));
+}
+async function chatPane(el, clientId, title){
+  el.innerHTML=`<div class="chat"><div class="row" style="padding:12px 16px;border-bottom:1px solid var(--line)">${isL()?'<a href="#mesajlar" class="btn g s" aria-label="Geri">←</a>':''}<div class="grow ttl">${esc(title)}</div></div><div class="msgs" id="ms"></div>
+  <form class="composer" id="cf"><textarea class="i" name="b" placeholder="Mesajınızı yazın…" required maxlength="5000"></textarea><button class="btn p">Gönder</button></form></div>`;
+  const ms=el.querySelector('#ms');
+  const draw=list=>{ let last=''; ms.innerHTML=list.length?list.map(m=>{ const d=fD(m.created_at); const sep=d!==last?`<div class="day">${d}</div>`:''; last=d; return sep+`<div class="b ${m.sender_id===S.user.id?'me':''}">${esc(m.body)}<small>${fT(m.created_at)}${m.sender_id===S.user.id&&m.read_at?' · okundu':''}</small></div>`; }).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı siz yazın.</div>'; ms.scrollTop=ms.scrollHeight; };
+  let list=await q(sb.from('messages').select('*').eq('client_id',clientId).order('created_at').limit(500));
+  draw(list); sb.rpc('mark_messages_read',{p_client:clientId});
+  S.msgChan=sb.channel('m-'+clientId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'client_id=eq.'+clientId},p=>{ if(!list.find(x=>x.id===p.new.id)){ list.push(p.new); draw(list); if(p.new.sender_id!==S.user.id) sb.rpc('mark_messages_read',{p_client:clientId}); } }).subscribe();
+  const cf=el.querySelector('#cf'); const ta=cf.b;
+  ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>760){ e.preventDefault(); cf.requestSubmit(); } });
+  cf.onsubmit=async e=>{ e.preventDefault(); const body=ta.value.trim(); if(!body) return; ta.value='';
+    try{ const m=await q(sb.from('messages').insert({client_id:clientId,sender_id:S.user.id,body}).select().single()); if(!list.find(x=>x.id===m.id)){ list.push(m); draw(list);} }catch(err){ ta.value=body; fail(err); } };
+}
+async function download(d){
+  try{ const {data,error}=await sb.storage.from('belgeler').download(d.path); if(error) throw error;
+    const u=URL.createObjectURL(data); const a=document.createElement('a'); a.href=u; a.download=d.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000);
+  }catch(e){ fail(e); }
+}
+async function uploadDoc(clientId, file, caseId){
+  if(!file) throw new Error('Bir dosya seçin.');
+  if(file.size>20*1048576) throw new Error('Dosya 20 MB’tan büyük olamaz.');
+  const safe=file.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_');
+  const path=`${clientId}/${Date.now()}-${safe}`;
+  const {error}=await sb.storage.from('belgeler').upload(path,file,{contentType:file.type||'application/octet-stream'});
+  if(error) throw error;
+  await q(sb.from('documents').insert({client_id:clientId,case_id:caseId||null,name:file.name,path,size:file.size,uploaded_by:S.user.id}));
+}
+function docRows(docs, cases, canDelete){
+  const cname=id=>cases.find(c=>c.id===id)?.title;
+  return docs.length?docs.map(d=>`<div class="row">${ic('doc')}<div class="grow"><div class="ttl">${esc(d.name)}</div><div class="sub">${fD(d.created_at)} · ${size(d.size)}${cname(d.case_id)?' · '+esc(cname(d.case_id)):''} · ${d.uploaded_by===S.user.id?'Siz yüklediniz':isL()?'Müvekkil yükledi':'Avukatınız ekledi'}</div></div><button class="btn s" data-dl="${esc(d.id)}">İndir</button>${canDelete?`<button class="btn s g d" data-del="${esc(d.id)}">Sil</button>`:''}</div>`).join(''):'<div class="empty">Henüz belge yok.</div>';
+}
+function bindDocs(v, docs, after){
+  v.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>download(docs.find(d=>d.id===b.dataset.dl)));
+  v.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const d=docs.find(x=>x.id===b.dataset.del); confirmBox(`"${d.name}" silinecek.`,async()=>{ await sb.storage.from('belgeler').remove([d.path]); await q(sb.from('documents').delete().eq('id',d.id)); toast('Belge silindi.'); after(); }); });
+}
+function caseOpts(cases){ return [['','— Genel —'],...cases.map(c=>[c.id,c.title])]; }
+
+/* ---------- client views ---------- */
+const CV = {
+async ana(v){
+  const cid=S.clientId;
+  const [cases,ups,evs,chs,unreadMsg,aps]=await Promise.all([
+    q(sb.from('cases').select('*').order('updated_at',{ascending:false})),
+    q(sb.from('case_updates').select('*,cases(title)').order('created_at',{ascending:false}).limit(3)),
+    q(sb.from('events').select('*').gte('starts_at',new Date().toISOString()).order('starts_at').limit(3)),
+    q(sb.from('charges').select('*').eq('status','bekliyor')),
+    sb.from('messages').select('id',{count:'exact',head:true}).eq('client_id',cid).neq('sender_id',S.user.id).is('read_at',null),
+    q(sb.from('appointments').select('*').gte('requested_at',new Date().toISOString()).neq('status','reddedildi').order('requested_at').limit(2))
+  ]);
+  const due=chs.reduce((a,c)=>a+Number(c.amount),0); const last=ups[0]; const s=S.settings;
+  const name=(S.client?.full_name||S.profile.full_name||'').split(' ')[0];
+  v.innerHTML=`<div class="hd"><div><h1>Merhaba ${esc(name)}</h1><p>${cases.length} dosyanız ${s.lawyer_name?'· Avukatınız '+esc(s.lawyer_name):''}</p></div></div>
+  <div class="hero"><div><div class="lbl">Son gelişme</div>${last?`<h2>${esc(last.title)}</h2><p>${esc(last.cases?.title||'')} · ${fD(last.created_at)}</p>${last.body?`<p style="margin-top:10px">${esc(last.body.slice(0,220))}${last.body.length>220?'…':''}</p>`:''}<p style="margin-top:14px"><a href="#dosyalar/${esc(last.case_id)}" class="btn s" style="background:#fff;color:#17181c;border:0">Dosyayı aç</a></p>`:'<h2>Henüz bir gelişme yok</h2><p>Avukatınız dosyanıza bilgi eklediğinde burada göreceksiniz.</p>'}</div>
+   <div class="side2"><div><div class="lbl">Ödenecek tutar</div><div class="kpi">${money(due)}</div></div><div><div class="lbl">Okunmamış mesaj</div><div class="kpi">${unreadMsg.count||0}</div></div></div></div>
+  <div class="grid">
+   <div class="card"><h3>Yaklaşan tarihler</h3><div class="list">${evs.length||aps.length?[...evs.map(e=>`<div class="row">${dbox(e.starts_at)}<div class="grow"><div class="ttl">${esc(e.title)}</div><div class="sub">${KIND[e.kind]} · ${fT(e.starts_at)}${e.location?' · '+esc(e.location):''}</div></div></div>`),...aps.map(a=>`<div class="row">${dbox(a.requested_at)}<div class="grow"><div class="ttl">Görüşme: ${esc(a.topic)}</div><div class="sub">${fT(a.requested_at)} · ${MODE[a.mode]}</div><div style="margin-top:6px">${apPill(a)}</div></div></div>`)].join(''):'<div class="empty">Yaklaşan duruşma veya randevu yok.</div>'}</div></div>
+   <div class="card"><h3>Hızlı işlemler</h3><div class="actions" style="flex-direction:column;align-items:stretch"><a class="btn" href="#mesajlar">${ic('chat')} Avukatıma yaz</a><a class="btn" href="#randevu">${ic('cal')} Randevu iste</a><a class="btn" href="#belgeler">${ic('doc')} Belge yükle</a><a class="btn" href="#odemeler">${ic('lira')} Ödeme bilgileri</a></div></div>
+   <div class="card"><h3>Büro iletişim</h3><p style="margin:0"><b>${esc(s.lawyer_name||'')}</b><br>${esc(s.office_name||'')}</p>${s.phone?`<p style="margin:10px 0 0">Telefon: <a href="tel:${esc(s.phone.replace(/\s/g,''))}">${esc(s.phone)}</a></p>`:''}${s.email?`<p style="margin:4px 0 0">E-posta: ${esc(s.email)}</p>`:''}${s.address?`<p style="margin:4px 0 0;color:var(--mute)">${esc(s.address)}</p>`:''}</div>
+  </div>`;
+},
+async dosyalar(v,id){
+  if(id) return caseDetail(v,id);
+  const cases=await q(sb.from('cases').select('*').order('updated_at',{ascending:false}));
+  v.innerHTML=`<div class="hd"><div><h1>Dosyalarım</h1><p>Davalarınızın durumu ve son gelişmeler</p></div></div>
+  <div class="grid">${cases.length?cases.map(c=>`<a class="card w" href="#dosyalar/${esc(c.id)}" style="text-decoration:none;color:inherit;display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(c.title)}</h3>${stPill(c.status)}</div><div class="sub hint">${esc([c.court,c.case_no].filter(Boolean).join(' · '))||'&nbsp;'}</div><div class="hint" style="margin-top:12px">Son güncelleme: ${fD(c.updated_at)}</div></a>`).join(''):'<div class="card empty">Henüz size tanımlanmış bir dosya yok.</div>'}</div>`;
+},
+async mesajlar(v){
+  v.innerHTML=`<div class="hd"><div><h1>Mesajlar</h1><p>${esc(S.settings.lawyer_name||'Avukatınız')} ile yazışmalarınız</p></div></div><div class="chatwrap solo" id="cw"></div>`;
+  await chatPane(document.getElementById('cw'),S.clientId,S.settings.lawyer_name||'Avukatınız');
+},
+async belgeler(v){
+  const [docs,cases]=await Promise.all([q(sb.from('documents').select('*').order('created_at',{ascending:false})),q(sb.from('cases').select('id,title'))]);
+  v.innerHTML=`<div class="hd"><div><h1>Belgeler</h1><p>Avukatınızın paylaştığı ve sizin yüklediğiniz evraklar</p></div><button class="btn p" id="up">Belge yükle</button></div><div class="card w list">${docRows(docs,cases,false)}</div>`;
+  bindDocs(v,docs,route);
+  document.getElementById('up').onclick=()=>form({title:'Belge yükle',submit:'Yükle',fields:[{name:'f',label:'Dosya (en fazla 20 MB)',type:'file',required:true},{name:'c',label:'İlgili dosya',type:'select',options:caseOpts(cases)}],onSubmit:async x=>{ await uploadDoc(S.clientId,x.f,x.c); toast('Belge yüklendi, avukatınıza bildirildi.'); route(); }});
+},
+async odemeler(v){
+  const [chs,cases]=await Promise.all([q(sb.from('charges').select('*').order('created_at',{ascending:false})),q(sb.from('cases').select('id,title'))]);
+  const s=S.settings; const open=chs.filter(c=>c.status==='bekliyor'); const paid=chs.filter(c=>c.status==='odendi');
+  const sum=a=>a.reduce((t,c)=>t+Number(c.amount),0); const cname=id=>cases.find(c=>c.id===id)?.title;
+  v.innerHTML=`<div class="hd"><div><h1>Ödemeler</h1><p>Vekalet ücreti, masraf avansı ve diğer ödemeleriniz</p></div></div>
+  <div class="two"><div>
+   <div class="grid" style="margin-bottom:16px"><div class="card"><div class="lbl">Ödenecek</div><div class="kpi" style="color:var(--acc)">${money(sum(open))}</div></div><div class="card"><div class="lbl">Ödenen</div><div class="kpi">${money(sum(paid))}</div></div></div>
+   <div class="card w list">${chs.length?chs.map(c=>`<div class="row"><div class="grow"><div class="ttl">${esc(c.description)}</div><div class="sub">${CKIND[c.kind]}${cname(c.case_id)?' · '+esc(cname(c.case_id)):''}${c.due_date&&c.status!=='odendi'?' · Son ödeme: '+fDue(c.due_date):''}${c.paid_at?' · Ödendi: '+fD(c.paid_at):''}</div><div style="margin-top:6px">${chPill(c)}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><div class="amt">${money(c.amount)}</div>${c.status==='bekliyor'&&!c.client_reported_at?`<button class="btn s" data-rp="${esc(c.id)}">Ödedim</button>`:''}</div></div>`).join(''):'<div class="empty">Ödeme kaydınız yok.</div>'}</div>
+  </div>
+  <div class="card"><h3>Havale / EFT bilgileri</h3>${s.iban?`<div class="lbl">IBAN</div><div class="iban" id="ib">${esc(s.iban)}</div><button class="btn s" id="cp" style="margin:8px 0 14px">IBAN’ı kopyala</button><div class="lbl">Alıcı</div><p style="margin:2px 0 10px;font-weight:600">${esc(s.account_holder)}</p>${s.bank_name?`<div class="lbl">Banka</div><p style="margin:2px 0 10px">${esc(s.bank_name)}</p>`:''}${s.payment_note?`<p class="hint">${esc(s.payment_note)}</p>`:''}<p class="hint">Ödemeyi yaptıktan sonra ilgili satırdaki “Ödedim” düğmesine basın; avukatınız kontrol edip onaylayacak.</p>`:'<p class="hint">Avukatınız henüz banka bilgilerini eklemedi.</p>'}</div></div>`;
+  const cp=document.getElementById('cp'); if(cp) cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(s.iban.replace(/\s/g,'')); toast('IBAN kopyalandı.'); }catch(e){ toast('Kopyalanamadı, elle seçebilirsiniz.'); } };
+  v.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>confirmBox('Bu ödemeyi yaptığınızı avukatınıza bildirelim mi?',async()=>{ await q(sb.rpc('report_payment',{p_charge:b.dataset.rp})); toast('Bildirildi. Teşekkürler!'); route(); },'Evet, bildir'));
+},
+async randevu(v){
+  const [aps,evs]=await Promise.all([q(sb.from('appointments').select('*').order('requested_at',{ascending:false}).limit(30)),q(sb.from('events').select('*').gte('starts_at',new Date(Date.now()-86400000).toISOString()).order('starts_at'))]);
+  v.innerHTML=`<div class="hd"><div><h1>Randevu ve takvim</h1><p>Görüşme isteyin, duruşma tarihlerinizi takip edin</p></div><button class="btn p" id="nr">Randevu iste</button></div>
+  <div class="two"><div class="card w"><h3>Randevu taleplerim</h3><div class="list">${aps.length?aps.map(a=>`<div class="row">${dbox(a.requested_at)}<div class="grow"><div class="ttl">${esc(a.topic)}</div><div class="sub">${fT(a.requested_at)} · ${MODE[a.mode]}${a.lawyer_note?' · '+esc(a.lawyer_note):''}</div></div>${apPill(a)}</div>`).join(''):'<div class="empty">Henüz randevu talebiniz yok.</div>'}</div></div>
+  <div class="card"><h3>Duruşmalar ve önemli tarihler</h3><div class="list">${evs.length?evs.map(e=>`<div class="row">${dbox(e.starts_at)}<div class="grow"><div class="ttl">${esc(e.title)}</div><div class="sub">${KIND[e.kind]} · ${fT(e.starts_at)}${e.location?' · '+esc(e.location):''}</div>${e.note?`<div class="sub">${esc(e.note)}</div>`:''}</div></div>`).join(''):'<div class="empty">Yaklaşan tarih yok.</div>'}</div></div></div>`;
+  document.getElementById('nr').onclick=()=>{ const t=new Date(); t.setDate(t.getDate()+2); t.setHours(10,0,0,0);
+    form({title:'Randevu iste',submit:'Talep gönder',fields:[{name:'d',label:'Tercih ettiğiniz tarih ve saat',type:'datetime-local',value:toLocalInput(t),required:true},{name:'m',label:'Görüşme şekli',type:'select',options:Object.entries(MODE)},{name:'t',label:'Konu',type:'textarea',required:true}],
+    onSubmit:async x=>{ if(new Date(x.d)<new Date()) throw new Error('Geçmiş bir tarih seçtiniz.'); await q(sb.from('appointments').insert({client_id:S.clientId,requested_at:fromLocalInput(x.d),mode:x.m,topic:x.t})); toast('Talebiniz avukatınıza iletildi.'); route(); }}); };
+},
+bildirimler:notifView
+};
+
+async function caseDetail(v,id){
+  const c=await q(sb.from('cases').select('*,clients(id,full_name)').eq('id',id).maybeSingle());
+  if(!c){ v.innerHTML='<div class="empty">Dosya bulunamadı.</div>'; return; }
+  const [ups,evs,docs]=await Promise.all([q(sb.from('case_updates').select('*').eq('case_id',id).order('created_at',{ascending:false})),q(sb.from('events').select('*').eq('case_id',id).order('starts_at')),q(sb.from('documents').select('*').eq('case_id',id).order('created_at',{ascending:false}))]);
+  const L=isL(); const back=L?'#dosyalar':'#dosyalar';
+  v.innerHTML=`<p><a href="${back}">← Dosyalar</a></p><div class="hd"><div><h1>${esc(c.title)}</h1><p>${L?`Müvekkil: <a href="#musteri/${esc(c.client_id)}">${esc(c.clients?.full_name)}</a> · `:''}${stPill(c.status)}</p></div>${L?'<div class="actions"><button class="btn p" id="au">Gelişme ekle</button><button class="btn" id="ae">Tarih ekle</button><button class="btn" id="ed">Düzenle</button><button class="btn g d" id="dl">Sil</button></div>':''}</div>
+  <div class="card meta">${[['Esas no',c.case_no],['Mahkeme / merci',c.court],['Dava türü',c.case_type],['Karşı taraf',c.opposing_party],['Açılış',fD(c.created_at)],['Son güncelleme',fD(c.updated_at)]].filter(x=>x[1]).map(x=>`<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>
+  ${c.description?`<p style="white-space:pre-wrap;max-width:70ch">${esc(c.description)}</p>`:''}
+  <div class="two" style="margin-top:18px"><div class="card w"><h3>Dosyadaki gelişmeler</h3>${ups.length?`<div class="tl">${ups.map(u=>`<div class="it"><div class="sub hint">${fDT(u.created_at)}</div><b>${esc(u.title)}</b>${u.body?`<p>${esc(u.body)}</p>`:''}${L?`<button class="btn s g d" data-du="${esc(u.id)}">Sil</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Henüz gelişme eklenmedi.</div>'}</div>
+  <div style="display:flex;flex-direction:column;gap:16px"><div class="card"><h3>Duruşma ve tarihler</h3><div class="list">${evs.length?evs.map(e=>`<div class="row">${dbox(e.starts_at)}<div class="grow"><div class="ttl">${esc(e.title)}</div><div class="sub">${KIND[e.kind]} · ${fT(e.starts_at)}${e.location?' · '+esc(e.location):''}</div></div>${L?`<button class="btn s g d" data-de="${esc(e.id)}">Sil</button>`:''}</div>`).join(''):'<div class="empty">Tarih yok.</div>'}</div></div>
+  <div class="card"><h3>Belgeler</h3><div class="list">${docRows(docs,[],L)}</div></div></div></div>`;
+  bindDocs(v,docs,route);
+  if(!L) return;
+  document.getElementById('au').onclick=()=>form({title:'Gelişme ekle',submit:'Ekle ve bildir',fields:[{name:'t',label:'Başlık',required:true,hint:'Örn: Bilirkişi raporu geldi'},{name:'b',label:'Açıklama (müvekkil görecek)',type:'textarea'}],onSubmit:async x=>{ await q(sb.from('case_updates').insert({case_id:id,title:x.t,body:x.b})); toast('Eklendi, müvekkile bildirildi.'); route(); }});
+  document.getElementById('ae').onclick=()=>eventForm({case_id:id});
+  document.getElementById('ed').onclick=()=>caseForm(c);
+  document.getElementById('dl').onclick=()=>confirmBox('Bu dosya ve içindeki tüm gelişmeler silinecek.',async()=>{ await q(sb.from('cases').delete().eq('id',id)); toast('Dosya silindi.'); location.hash='dosyalar'; });
+  v.querySelectorAll('[data-du]').forEach(b=>b.onclick=()=>confirmBox('Bu gelişme silinecek.',async()=>{ await q(sb.from('case_updates').delete().eq('id',b.dataset.du)); route(); }));
+  v.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>confirmBox('Bu tarih silinecek.',async()=>{ await q(sb.from('events').delete().eq('id',b.dataset.de)); route(); }));
+}
+
+/* ---------- lawyer forms ---------- */
+async function clientOpts(){ const cl=await q(sb.from('clients').select('id,full_name').order('full_name')); return cl.map(c=>[c.id,c.full_name]); }
+async function caseForm(c={}){
+  const opts=c.id?null:await clientOpts();
+  if(opts&&!opts.length){ toast('Önce bir müvekkil ekleyin.'); return; }
+  form({title:c.id?'Dosyayı düzenle':'Yeni dosya',fields:[
+    ...(c.id?[]:[{name:'client_id',label:'Müvekkil',type:'select',options:opts,value:c.client_id,required:true}]),
+    {name:'title',label:'Dosya adı',value:c.title,required:true,hint:'Örn: Boşanma davası'},
+    {name:'status',label:'Durum',type:'select',options:STATUSES.map(s=>[s,s]),value:c.status||'Devam ediyor'},
+    {name:'case_no',label:'Esas no',value:c.case_no},{name:'court',label:'Mahkeme / merci',value:c.court},
+    {name:'case_type',label:'Dava türü',value:c.case_type},{name:'opposing_party',label:'Karşı taraf',value:c.opposing_party},
+    {name:'description',label:'Açıklama (müvekkil görecek)',type:'textarea',value:c.description}],
+   onSubmit:async x=>{
+     if(c.id){ const old=c.status; await q(sb.from('cases').update(x).eq('id',c.id)); if(old!==x.status) await q(sb.from('case_updates').insert({case_id:c.id,title:'Dosya durumu: '+x.status,body:''})); toast('Kaydedildi.'); route(); }
+     else{ const n=await q(sb.from('cases').insert(x).select().single()); toast('Dosya oluşturuldu.'); location.hash='dosya/'+n.id; }
+   }});
+}
+async function eventForm(pre={}){
+  const opts=pre.case_id||pre.client_id?null:await clientOpts();
+  const t=new Date(); t.setDate(t.getDate()+7); t.setHours(10,0,0,0);
+  let caseOptions=[]; if(pre.client_id){ const cs=await q(sb.from('cases').select('id,title').eq('client_id',pre.client_id)); caseOptions=caseOpts(cs); }
+  form({title:'Tarih ekle',submit:'Ekle ve bildir',fields:[
+    ...(opts?[{name:'client_id',label:'Müvekkil (boş bırakılırsa sadece sizin takviminiz)',type:'select',options:[['','— Yok —'],...opts]}]:[]),
+    ...(caseOptions.length>1?[{name:'case_id',label:'İlgili dosya',type:'select',options:caseOptions}]:[]),
+    {name:'kind',label:'Tür',type:'select',options:Object.entries(KIND)},{name:'title',label:'Başlık',required:true,hint:'Örn: 2. duruşma'},
+    {name:'starts_at',label:'Tarih ve saat',type:'datetime-local',value:toLocalInput(t),required:true},{name:'location',label:'Yer',hint:'Örn: Ankara 5. Aile Mahkemesi, Salon 3'},{name:'note',label:'Müvekkile not',type:'textarea'}],
+   onSubmit:async x=>{ const row={...x,starts_at:fromLocalInput(x.starts_at),case_id:x.case_id||pre.case_id||null,client_id:x.client_id||pre.client_id||null}; await q(sb.from('events').insert(row)); toast('Tarih eklendi.'); route(); }});
+}
+async function chargeForm(pre={}){
+  const opts=pre.client_id?null:await clientOpts();
+  if(opts&&!opts.length){ toast('Önce bir müvekkil ekleyin.'); return; }
+  form({title:'Ödeme kaydı ekle',submit:'Ekle ve bildir',fields:[
+    ...(opts?[{name:'client_id',label:'Müvekkil',type:'select',options:opts,required:true}]:[]),
+    {name:'kind',label:'Tür',type:'select',options:Object.entries(CKIND)},{name:'description',label:'Açıklama',required:true,hint:'Örn: Vekalet ücreti 2. taksit'},
+    {name:'amount',label:'Tutar (TL)',type:'number',step:'0.01',min:0,required:true},{name:'due_date',label:'Son ödeme tarihi',type:'date'}],
+   onSubmit:async x=>{ const amt=Number(String(x.amount).replace(',','.')); if(!(amt>0)) throw new Error('Geçerli bir tutar girin.'); await q(sb.from('charges').insert({...x,client_id:x.client_id||pre.client_id,amount:amt,due_date:x.due_date||null})); toast('Ödeme kaydı eklendi.'); route(); }});
+}
+function clientForm(c={}){
+  form({title:c.id?'Müvekkili düzenle':'Yeni müvekkil',fields:[{name:'full_name',label:'Ad soyad',value:c.full_name,required:true},{name:'email',label:'E-posta',type:'email',value:c.email,required:true,hint:'Müvekkil bu e-posta ile hesap açınca dosyalarını görür.'},{name:'phone',label:'Telefon',type:'tel',value:c.phone},{name:'address',label:'Adres',value:c.address},{name:'notes',label:'Özel not (sadece siz görürsünüz)',type:'textarea',value:c.notes}],
+   onSubmit:async x=>{ x.email=x.email.toLowerCase();
+     const r=c.id?await sb.from('clients').update(x).eq('id',c.id):await sb.from('clients').insert(x).select().single();
+     if(r.error) throw new Error(r.error.code==='23505'?'Bu e-posta ile kayıtlı bir müvekkil zaten var.':r.error.message);
+     toast(c.id?'Kaydedildi.':'Müvekkil eklendi.'); if(c.id) route(); else location.hash='musteri/'+r.data.id; }});
+}
+function payToggle(b){ const id=b.dataset.pay, paid=b.dataset.v==='1';
+  return async()=>{ try{ await q(sb.from('charges').update(paid?{status:'odendi',paid_at:new Date().toISOString()}:{status:'bekliyor',paid_at:null,client_reported_at:null}).eq('id',id)); toast(paid?'Ödendi olarak işaretlendi.':'Geri alındı.'); route(); }catch(e){ fail(e); } }; }
+function chargeRows(chs, showClient){
+  return chs.length?chs.map(c=>`<div class="row"><div class="grow"><div class="ttl">${esc(c.description)}</div><div class="sub">${showClient?`<a href="#musteri/${esc(c.client_id)}">${esc(c.clients?.full_name)}</a> · `:''}${CKIND[c.kind]}${c.due_date?' · Vade: '+fDue(c.due_date):''}${c.client_reported_at?' · Bildirim: '+fD(c.client_reported_at):''}</div><div style="margin-top:6px">${chPill(c)}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><div class="amt">${money(c.amount)}</div><div class="actions">${c.status==='bekliyor'?`<button class="btn s p" data-pay="${esc(c.id)}" data-v="1">Ödendi</button>`:`<button class="btn s" data-pay="${esc(c.id)}" data-v="0">Geri al</button>`}<button class="btn s g d" data-dc="${esc(c.id)}">Sil</button></div></div></div>`).join(''):'<div class="empty">Kayıt yok.</div>';
+}
+function bindCharges(v){
+  v.querySelectorAll('[data-pay]').forEach(b=>b.onclick=payToggle(b));
+  v.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>confirmBox('Bu ödeme kaydı silinecek.',async()=>{ await q(sb.from('charges').delete().eq('id',b.dataset.dc)); route(); }));
+}
+function apRows(aps){
+  return aps.length?aps.map(a=>`<div class="row">${dbox(a.requested_at)}<div class="grow"><div class="ttl">${esc(a.clients?.full_name||'')}: ${esc(a.topic)}</div><div class="sub">${fT(a.requested_at)} · ${MODE[a.mode]}${a.lawyer_note?' · '+esc(a.lawyer_note):''}</div><div class="actions" style="margin-top:8px;align-items:center">${apPill(a)}${a.status==='talep'?`<button class="btn s p" data-ap="${esc(a.id)}" data-s="onaylandi">Onayla</button><button class="btn s" data-ap="${esc(a.id)}" data-s="reddedildi">Uygun değil</button>`:''}</div></div></div>`).join(''):'<div class="empty">Randevu talebi yok.</div>';
+}
+function bindAps(v){
+  v.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>form({title:b.dataset.s==='onaylandi'?'Randevuyu onayla':'Talebi geri çevir',submit:b.dataset.s==='onaylandi'?'Onayla':'Gönder',fields:[{name:'n',label:'Müvekkile not (isteğe bağlı)',type:'textarea',hint:b.dataset.s==='onaylandi'?'Örn: Büroda görüşelim, kimliğinizi getirin.':'Örn: Perşembe 14:00 uygun mu?'}],
+    onSubmit:async x=>{ await q(sb.from('appointments').update({status:b.dataset.s,lawyer_note:x.n}).eq('id',b.dataset.ap)); toast('Müvekkile bildirildi.'); route(); }}));
+}
+
+/* ---------- lawyer views ---------- */
+const LV = {
+async panel(v){
+  const now=new Date().toISOString(), week=new Date(Date.now()+7*86400000).toISOString();
+  const [cl,cases,chs,evs,aps,msgs]=await Promise.all([
+    q(sb.from('clients').select('id,user_id')),q(sb.from('cases').select('id,status')),
+    q(sb.from('charges').select('*,clients(full_name)').eq('status','bekliyor').order('client_reported_at',{ascending:false,nullsFirst:false})),
+    q(sb.from('events').select('*,clients(full_name)').gte('starts_at',now).lte('starts_at',week).order('starts_at')),
+    q(sb.from('appointments').select('*,clients(full_name)').eq('status','talep').order('requested_at')),
+    q(sb.from('messages').select('client_id,clients(full_name)').neq('sender_id',S.user.id).is('read_at',null))]);
+  const open=chs.reduce((a,c)=>a+Number(c.amount),0); const reported=chs.filter(c=>c.client_reported_at);
+  const overdue=chs.filter(c=>c.due_date&&c.due_date<today());
+  const byClient={}; msgs.forEach(m=>{ byClient[m.client_id]=byClient[m.client_id]||{n:0,name:m.clients?.full_name}; byClient[m.client_id].n++; });
+  const active=cases.filter(c=>c.status!=='Kapandı').length;
+  v.innerHTML=`<div class="hd"><div><h1>${(h=>h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar')(new Date().getHours())}, ${esc((S.settings.lawyer_name||S.profile.full_name||'').replace(/^Av\.?\s*/,'').split(' ')[0])}</h1><p>${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</p></div><div class="actions"><button class="btn p" id="nc">Müvekkil ekle</button><button class="btn" id="nd">Dosya aç</button></div></div>
+  <div class="hero"><div><div class="lbl">Bekleyen alacak</div><div class="kpi" style="font-size:clamp(34px,5vw,52px)">${money(open)}</div><p>${chs.length} açık ödeme kaydı${overdue.length?` · <b style="color:#ff9ca0">${overdue.length} gecikmiş</b>`:''}${reported.length?` · ${reported.length} müvekkil ödediğini bildirdi`:''}</p></div>
+   <div class="side2"><div><div class="lbl">Aktif dosya</div><div class="kpi">${active}</div></div><div><div class="lbl">Müvekkil</div><div class="kpi">${cl.length} <span style="font-size:15px;color:#a5a29c;font-family:Inter">· ${cl.filter(c=>c.user_id).length} hesap bağlı</span></div></div></div></div>
+  <div class="grid">
+   <div class="card"><h3>Önümüzdeki 7 gün</h3><div class="list">${evs.length?evs.map(e=>`<a class="row" href="${e.case_id?'#dosya/'+esc(e.case_id):'#takvim'}">${dbox(e.starts_at)}<div class="grow"><div class="ttl">${esc(e.title)}</div><div class="sub">${KIND[e.kind]} · ${fT(e.starts_at)}${e.clients?' · '+esc(e.clients.full_name):''}</div></div></a>`).join(''):'<div class="empty">Bu hafta kayıtlı tarih yok.</div>'}</div></div>
+   <div class="card"><h3>Randevu talepleri</h3><div class="list" id="aps">${apRows(aps)}</div></div>
+   <div class="card"><h3>Okunmamış mesajlar</h3><div class="list">${Object.keys(byClient).length?Object.entries(byClient).map(([id,o])=>`<a class="row" href="#mesajlar/${esc(id)}"><div class="grow ttl">${esc(o.name)}</div><span class="pill red">${o.n} yeni</span></a>`).join(''):'<div class="empty">Okunmamış mesaj yok.</div>'}</div></div>
+   ${reported.length?`<div class="card"><h3>Ödediğini bildirenler</h3><div class="list">${chargeRows(reported,true)}</div></div>`:''}
+  </div>`;
+  document.getElementById('nc').onclick=()=>clientForm(); document.getElementById('nd').onclick=()=>caseForm();
+  bindAps(v); bindCharges(v);
+},
+async musteriler(v){
+  const cl=await q(sb.from('clients').select('*,cases(id,status),charges(amount,status)').order('full_name'));
+  v.innerHTML=`<div class="hd"><div><h1>Müvekkiller</h1><p>${cl.length} kişi</p></div><div class="actions"><input class="i search" id="sr" placeholder="İsim veya e-posta ara" aria-label="Ara"><button class="btn p" id="nc">Müvekkil ekle</button></div></div><div class="card w list" id="cl"></div>`;
+  const draw=t=>{ const f=cl.filter(c=>(c.full_name+' '+c.email).toLocaleLowerCase('tr').includes(t.toLocaleLowerCase('tr')));
+    document.getElementById('cl').innerHTML=f.length?f.map(c=>{ const due=c.charges.filter(x=>x.status==='bekliyor').reduce((a,x)=>a+Number(x.amount),0);
+      return `<a class="row" href="#musteri/${esc(c.id)}"><div class="seal" style="width:40px;height:40px;font-size:17px;background:var(--surf2);color:var(--ink)">${esc(c.full_name.charAt(0))}</div><div class="grow"><div class="ttl">${esc(c.full_name)}</div><div class="sub">${esc(c.email)} · ${c.cases.filter(x=>x.status!=='Kapandı').length} aktif dosya</div></div><div style="text-align:right">${due?`<div class="amt">${money(due)}</div>`:''}${c.user_id?'<span class="pill ok">Hesap bağlı</span>':'<span class="pill">Davet bekliyor</span>'}</div></a>`; }).join(''):`<div class="empty">${cl.length?'Sonuç yok.':'Henüz müvekkil eklemediniz. “Müvekkil ekle” ile başlayın.'}</div>`; };
+  draw(''); document.getElementById('sr').oninput=e=>draw(e.target.value);
+  document.getElementById('nc').onclick=()=>clientForm();
+},
+async musteri(v,id){
+  const c=await q(sb.from('clients').select('*').eq('id',id).maybeSingle());
+  if(!c){ v.innerHTML='<div class="empty">Müvekkil bulunamadı.</div>'; return; }
+  const [cases,chs,docs]=await Promise.all([q(sb.from('cases').select('*').eq('client_id',id).order('updated_at',{ascending:false})),q(sb.from('charges').select('*').eq('client_id',id).order('created_at',{ascending:false})),q(sb.from('documents').select('*').eq('client_id',id).order('created_at',{ascending:false}))]);
+  const due=chs.filter(x=>x.status==='bekliyor').reduce((a,x)=>a+Number(x.amount),0);
+  v.innerHTML=`<p><a href="#musteriler">← Müvekkiller</a></p><div class="hd"><div><h1>${esc(c.full_name)}</h1><p>${c.user_id?'<span class="pill ok">Hesap bağlı</span>':'<span class="pill">Henüz hesap açmadı</span>'}</p></div>
+   <div class="actions"><a class="btn p" href="#mesajlar/${esc(id)}">Mesaj yaz</a><button class="btn" id="ed">Düzenle</button><button class="btn g d" id="dl">Sil</button></div></div>
+  <div class="card meta"><div><span>E-posta</span><b style="overflow-wrap:anywhere">${esc(c.email)}</b></div>${c.phone?`<div><span>Telefon</span><b>${esc(c.phone)}</b></div>`:''}${c.address?`<div><span>Adres</span><b>${esc(c.address)}</b></div>`:''}<div><span>Bekleyen borç</span><b>${money(due)}</b></div></div>
+  ${c.notes?`<div class="card w" style="margin-top:12px"><div class="lbl">Özel not · sadece siz görürsünüz</div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(c.notes)}</p></div>`:''}
+  ${!c.user_id?`<div class="card w" style="margin-top:12px"><div class="lbl">Davet</div><p style="margin:6px 0 10px">Müvekkiliniz bu uygulamada <b>${esc(c.email)}</b> ile “Hesap oluştur” derse dosyalarını görür.</p><button class="btn s" id="inv">Davet mesajını kopyala</button></div>`:''}
+  <div class="two" style="margin-top:18px"><div class="card w"><div class="hd" style="margin-bottom:6px"><h3>Dosyalar</h3><button class="btn s p" id="nd">Dosya aç</button></div><div class="list">${cases.length?cases.map(k=>`<a class="row" href="#dosya/${esc(k.id)}"><div class="grow"><div class="ttl">${esc(k.title)}</div><div class="sub">${esc([k.court,k.case_no].filter(Boolean).join(' · '))}</div></div>${stPill(k.status)}</a>`).join(''):'<div class="empty">Dosya yok.</div>'}</div></div>
+  <div style="display:flex;flex-direction:column;gap:16px"><div class="card"><div class="hd" style="margin-bottom:6px"><h3>Ödemeler</h3><button class="btn s p" id="nch">Ekle</button></div><div class="list">${chargeRows(chs,false)}</div></div>
+  <div class="card"><div class="hd" style="margin-bottom:6px"><h3>Belgeler</h3><button class="btn s p" id="nup">Yükle</button></div><div class="list">${docRows(docs,cases,true)}</div></div>
+  <button class="btn" id="nev">Bu müvekkil için tarih ekle</button></div></div>`;
+  bindCharges(v); bindDocs(v,docs,route);
+  document.getElementById('ed').onclick=()=>clientForm(c);
+  document.getElementById('dl').onclick=()=>confirmBox(`${c.full_name} ve tüm dosyaları, mesajları, ödemeleri silinecek. Bu geri alınamaz.`,async()=>{ if(docs.length) await sb.storage.from('belgeler').remove(docs.map(d=>d.path)); await q(sb.from('clients').delete().eq('id',id)); toast('Silindi.'); location.hash='musteriler'; });
+  document.getElementById('nd').onclick=()=>caseForm({client_id:id});
+  document.getElementById('nch').onclick=()=>chargeForm({client_id:id});
+  document.getElementById('nev').onclick=()=>eventForm({client_id:id});
+  document.getElementById('nup').onclick=()=>form({title:'Belge yükle',submit:'Yükle ve bildir',fields:[{name:'f',label:'Dosya (en fazla 20 MB)',type:'file',required:true},{name:'c',label:'İlgili dosya',type:'select',options:caseOpts(cases)}],onSubmit:async x=>{ await uploadDoc(id,x.f,x.c); toast('Belge yüklendi.'); route(); }});
+  const inv=document.getElementById('inv'); if(inv) inv.onclick=async()=>{ const t=`Merhaba ${c.full_name}, dosyanızla ilgili gelişmeleri, belgeleri ve ödemeleri artık şu adresten takip edebilirsiniz: ${location.origin+location.pathname}\n“Hesap oluştur” diyerek ${c.email} adresinizle kayıt olmanız yeterli.\n${S.settings.lawyer_name||''}`; try{ await navigator.clipboard.writeText(t); toast('Davet mesajı kopyalandı.'); }catch(e){ modal(`<h3>Davet mesajı</h3><textarea class="i" style="min-height:160px">${esc(t)}</textarea>`); } };
+},
+async dosyalar(v){
+  const cases=await q(sb.from('cases').select('*,clients(full_name)').order('updated_at',{ascending:false}));
+  v.innerHTML=`<div class="hd"><div><h1>Dosyalar</h1><p>${cases.filter(c=>c.status!=='Kapandı').length} aktif · ${cases.length} toplam</p></div><div class="actions"><input class="i search" id="sr" placeholder="Dosya, esas no, müvekkil ara" aria-label="Ara"><button class="btn p" id="nd">Dosya aç</button></div></div><div class="tabs" id="tb">${['Aktif','Tümü','Kapandı'].map((t,i)=>`<button class="${i?'':'on'}" data-t="${t}">${t}</button>`).join('')}</div><div class="card w list" id="cl"></div>`;
+  let tab='Aktif', term='';
+  const draw=()=>{ const f=cases.filter(c=>(tab==='Tümü'||(tab==='Aktif'?c.status!=='Kapandı':c.status==='Kapandı'))&&[c.title,c.case_no,c.court,c.clients?.full_name].join(' ').toLocaleLowerCase('tr').includes(term));
+    document.getElementById('cl').innerHTML=f.length?f.map(c=>`<a class="row" href="#dosya/${esc(c.id)}"><div class="grow"><div class="ttl">${esc(c.title)}</div><div class="sub">${esc(c.clients?.full_name)}${c.case_no?' · '+esc(c.case_no):''}${c.court?' · '+esc(c.court):''}</div></div><div style="text-align:right">${stPill(c.status)}<div class="sub hint">${ago(c.updated_at)}</div></div></a>`).join(''):'<div class="empty">Dosya yok.</div>'; };
+  draw();
+  document.getElementById('sr').oninput=e=>{ term=e.target.value.toLocaleLowerCase('tr'); draw(); };
+  v.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; v.querySelectorAll('#tb button').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
+  document.getElementById('nd').onclick=()=>caseForm();
+},
+dosya:caseDetail,
+async mesajlar(v,id){
+  const [cl,msgs]=await Promise.all([q(sb.from('clients').select('id,full_name,user_id').order('full_name')),q(sb.from('messages').select('client_id,sender_id,body,created_at,read_at').order('created_at',{ascending:false}).limit(1000))]);
+  const info={}; msgs.forEach(m=>{ const o=info[m.client_id]=info[m.client_id]||{last:m,n:0}; if(m.sender_id!==S.user.id&&!m.read_at) o.n++; });
+  const sorted=[...cl].sort((a,b)=>(info[b.id]?.last.created_at||'').localeCompare(info[a.id]?.last.created_at||''));
+  v.innerHTML=`<div class="hd"><div><h1>Mesajlar</h1><p>Müvekkillerinizle yazışmalar</p></div></div><div class="chatwrap ${id?'has':''}"><div class="convs">${sorted.length?sorted.map(c=>`<a href="#mesajlar/${esc(c.id)}" class="${c.id===id?'on':''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.full_name)}</b>${info[c.id]?.n&&c.id!==id?`<span class="pill red">${info[c.id].n}</span>`:''}</div><div class="sub hint" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${info[c.id]?esc(info[c.id].last.body):c.user_id?'Henüz mesaj yok':'Hesap açmadı'}</div></a>`).join(''):'<div class="empty">Müvekkil yok.</div>'}</div><div id="cp" style="display:flex;flex-direction:column;min-height:0">${id?'':'<div class="empty" style="margin:auto">Soldan bir müvekkil seçin.</div>'}</div></div>`;
+  if(id){ const c=cl.find(x=>x.id===id); if(c) await chatPane(document.getElementById('cp'),id,c.full_name); }
+},
+async odemeler(v){
+  const chs=await q(sb.from('charges').select('*,clients(full_name)').order('created_at',{ascending:false}));
+  const sum=a=>a.reduce((t,c)=>t+Number(c.amount),0); const open=chs.filter(c=>c.status==='bekliyor');
+  const m0=new Date(); m0.setDate(1); m0.setHours(0,0,0,0);
+  const month=chs.filter(c=>c.status==='odendi'&&c.paid_at&&new Date(c.paid_at)>=m0);
+  v.innerHTML=`<div class="hd"><div><h1>Ödemeler</h1><p>Vekalet ücretleri, masraflar ve tahsilatlar</p></div><button class="btn p" id="nch">Ödeme kaydı ekle</button></div>
+  <div class="grid" style="margin-bottom:16px"><div class="card"><div class="lbl">Bekleyen alacak</div><div class="kpi" style="color:var(--acc)">${money(sum(open))}</div></div><div class="card"><div class="lbl">Bu ay tahsil edilen</div><div class="kpi">${money(sum(month))}</div></div><div class="card"><div class="lbl">Gecikmiş</div><div class="kpi">${money(sum(open.filter(c=>c.due_date&&c.due_date<today())))}</div></div></div>
+  <div class="tabs" id="tb">${[['b','Bekleyen'],['r','Bildirilen'],['o','Ödenen'],['a','Tümü']].map((t,i)=>`<button class="${i?'':'on'}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div class="card w list" id="cl"></div>`;
+  const draw=t=>{ const f=chs.filter(c=>t==='a'||(t==='b'&&c.status==='bekliyor')||(t==='r'&&c.status==='bekliyor'&&c.client_reported_at)||(t==='o'&&c.status==='odendi')); document.getElementById('cl').innerHTML=chargeRows(f,true); bindCharges(v); };
+  draw('b');
+  v.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>{ v.querySelectorAll('#tb button').forEach(x=>x.classList.toggle('on',x===b)); draw(b.dataset.t); });
+  document.getElementById('nch').onclick=()=>chargeForm();
+},
+async takvim(v){
+  const from=new Date(); from.setHours(0,0,0,0);
+  const [evs,aps]=await Promise.all([q(sb.from('events').select('*,clients(full_name),cases(title)').gte('starts_at',from.toISOString()).order('starts_at').limit(200)),q(sb.from('appointments').select('*,clients(full_name)').gte('requested_at',from.toISOString()).order('requested_at'))]);
+  const all=[...evs.map(e=>({t:e.starts_at,h:`<a class="row" href="${e.case_id?'#dosya/'+esc(e.case_id):'#takvim'}"><div class="amt" style="width:52px;text-align:left">${fT(e.starts_at)}</div><div class="grow"><div class="ttl">${esc(e.title)}</div><div class="sub">${KIND[e.kind]}${e.clients?' · '+esc(e.clients.full_name):''}${e.location?' · '+esc(e.location):''}</div></div></a>`})),
+    ...aps.filter(a=>a.status==='onaylandi').map(a=>({t:a.requested_at,h:`<div class="row"><div class="amt" style="width:52px;text-align:left">${fT(a.requested_at)}</div><div class="grow"><div class="ttl">Görüşme: ${esc(a.clients?.full_name)}</div><div class="sub">${esc(a.topic)} · ${MODE[a.mode]}</div></div></div>`}))].sort((a,b)=>a.t.localeCompare(b.t));
+  const days={}; all.forEach(x=>{ const k=new Date(x.t).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'}); (days[k]=days[k]||[]).push(x.h); });
+  v.innerHTML=`<div class="hd"><div><h1>Takvim</h1><p>Duruşmalar, son günler ve randevular</p></div><button class="btn p" id="ne">Tarih ekle</button></div>
+  <div class="two"><div class="card w">${Object.keys(days).length?Object.entries(days).map(([d,h])=>`<h3 style="margin:8px 0 2px;font-size:17px">${esc(d)}</h3><div class="list">${h.join('')}</div>`).join(''):'<div class="empty">Yaklaşan kayıt yok.</div>'}</div>
+  <div class="card"><h3>Randevu talepleri</h3><div class="list">${apRows(aps.filter(a=>a.status==='talep'))}</div></div></div>`;
+  bindAps(v); document.getElementById('ne').onclick=()=>eventForm();
+},
+async ayarlar(v){
+  const s=S.settings;
+  const F=[['lawyer_name','Avukatın adı'],['office_name','Büro adı'],['phone','Telefon','tel'],['email','İletişim e-postası','email'],['address','Adres'],['iban','IBAN'],['account_holder','Hesap sahibi'],['bank_name','Banka'],['payment_note','Ödeme notu','textarea']];
+  v.innerHTML=`<div class="hd"><div><h1>Ayarlar</h1><p>Müvekkillerin gördüğü büro ve ödeme bilgileri</p></div></div>
+  <div class="two"><form class="card w" id="sf">${F.map(f=>field({name:f[0],label:f[1],type:f[2],value:s[f[0]]})).join('')}<div class="err"></div><button class="btn p">Kaydet</button></form>
+  <div class="card"><h3>Müvekkil nasıl katılır?</h3><ol style="padding-left:20px;margin:0"><li>Müvekkiller sayfasında kişiyi e-postasıyla ekleyin.</li><li>Davet mesajını kopyalayıp WhatsApp veya SMS ile gönderin.</li><li>Müvekkil aynı e-posta ile “Hesap oluştur” der, e-postasını onaylar.</li><li>Hesap otomatik bağlanır; dosyalarını, belgelerini ve ödemelerini görür.</li></ol><p class="hint" style="margin-top:14px">Uygulama adresi: <b style="overflow-wrap:anywhere">${esc(location.origin+location.pathname)}</b></p></div></div>`;
+  const sf=document.getElementById('sf');
+  sf.onsubmit=async e=>{ e.preventDefault(); const x={}; F.forEach(f=>x[f[0]]=sf.elements[f[0]].value.trim()); x.iban=x.iban.toUpperCase().replace(/\s+/g,' ');
+    if(x.iban && !/^TR\d{2}( ?\d{4}){5} ?\d{2}$/.test(x.iban.replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim())) { sf.querySelector('.err').textContent='IBAN TR ile başlamalı ve 26 karakter olmalı.'; return; }
+    try{ await q(sb.from('settings').update(x).eq('id',1)); S.settings={...s,...x}; toast('Ayarlar kaydedildi.'); route(); }catch(err){ sf.querySelector('.err').textContent=err.message; } };
+},
+bildirimler:notifView
+};
+
+/* ---------- start ---------- */
+sb.auth.onAuthStateChange((ev)=>{
+  if(ev==='PASSWORD_RECOVERY'){ S.recovery=true; setTimeout(()=>authView('recovery'),0); }
+  else if(ev==='SIGNED_IN' && !S.user){ setTimeout(boot,0); }
+  else if(ev==='SIGNED_OUT'){ S.user=null; }
+});
+(async()=>{ await loadSettings(); boot(); })();
+}
+</script>
+</body>
+</html>
