@@ -87,15 +87,23 @@ textarea.i{min-height:96px;resize:vertical}
 .badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .view{padding:clamp(18px,3vw,36px);max-width:1180px;width:100%}
 .mbrand{display:none}
+.menu,.scrim,.who .out{display:none}
 @media(max-width:860px){
  .shell{grid-template-columns:1fr}
- .side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20;flex-direction:row;border-top:1px solid #2d2f35}
- .side .brand,.side .who{display:none}
- .nav{display:flex;overflow-x:auto;width:100%;scrollbar-width:none}
- .nav a{flex:1 0 64px;flex-direction:column;gap:3px;font-size:11px;padding:7px 4px;text-align:center}
- .main{padding-bottom:84px}
- .mbrand{display:flex;align-items:center;gap:8px}.mbrand .seal{width:34px;height:34px;font-size:16px}
- .top .t{font-family:Newsreader,serif;font-size:17px;color:var(--ink)}
+ .side{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);height:100vh;height:100dvh;z-index:40;transform:translateX(-102%);visibility:hidden;transition:transform .25s ease,visibility .25s;padding:calc(18px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:8px 0 32px rgb(0 0 0/.3)}
+ .side.open{transform:none;visibility:visible}
+ .scrim{display:block;position:fixed;inset:0;background:rgb(10 10 12/.45);z-index:35;opacity:0;pointer-events:none;transition:opacity .25s}
+ .scrim.open{opacity:1;pointer-events:auto}
+ .nav a{padding:13px 12px;font-size:16px;min-height:48px}
+ .who .out{display:flex;margin-top:12px;width:100%;justify-content:flex-start;background:transparent;border-color:#34363c;color:#e9e7e3}
+ .menu{display:grid}
+ .top{padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));gap:4px}
+ .top .t,.top #lo{display:none}
+ .mbrand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+ .mbrand .seal{width:32px;height:32px;font-size:15px;flex:none}
+ .mbrand b{font-family:Newsreader,serif;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .top .iconbtn{background:transparent}
+ .view{padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
 }
 
 /* content */
@@ -156,7 +164,7 @@ a.row:hover{background:var(--surf)}
 .day{align-self:center;font-size:12px;color:var(--mute);margin:6px 0}
 .composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--bg)}
 .composer textarea{flex:1;min-height:46px;max-height:140px}
-@media(max-width:760px){.chatwrap{grid-template-columns:1fr;height:calc(100vh - 300px);height:calc(100dvh - 300px)}.chatwrap.has .convs{display:none}.chatwrap:not(.has):not(.solo) .chat{display:none}.convs{border-right:0}}
+@media(max-width:760px){.chatwrap{grid-template-columns:1fr;height:calc(100vh - 190px);height:calc(100dvh - 190px)}.chatwrap.has .convs{display:none}.chatwrap:not(.has):not(.solo) .chat{display:none}.convs{border-right:0}}
 
 /* modal + toast */
 .ov{position:fixed;inset:0;background:rgb(10 10 12/.5);display:grid;place-items:center;padding:16px;z-index:50}
@@ -167,6 +175,23 @@ a.row:hover{background:var(--surf)}
 @keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
 .loading{padding:60px;text-align:center;color:var(--mute)}
 .search{max-width:320px}
+@media(max-width:860px){
+ h1{font-size:26px}
+ .hd{margin-bottom:16px}
+ .view>.hd>.btn,.view>.hd>.actions{width:100%}
+ .view>.hd>.actions .btn{flex:1}
+ .view>.hd>.actions .search{flex:1 1 100%;max-width:none}
+ .grid{gap:12px}
+ .card{padding:16px}
+ .hero{padding:20px;border-radius:14px;gap:16px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+ .tabs button{flex:none}
+ .ov{place-items:end stretch;padding:0}
+ .modal{max-width:none;border-radius:20px 20px 0 0;max-height:92vh;max-height:92dvh;padding:22px 18px calc(18px + env(safe-area-inset-bottom));animation:sheet .25s ease}
+ .modal .foot .btn{flex:1}
+ .toast{bottom:calc(20px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}
+}
+@keyframes sheet{from{transform:translateY(30px);opacity:0}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 </head>
@@ -213,6 +238,7 @@ const IC = {
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
  out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
 };
 const ic = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -348,15 +374,21 @@ const isL = () => S.profile?.role==='lawyer';
 function shell(view, title){
   const nav=isL()?LNAV:CNAV; const s=S.settings;
   const base=view.split(':')[0];
-  $app.innerHTML=`<div class="shell"><aside class="side">
+  $app.innerHTML=`<div class="shell"><aside class="side" id="side" aria-label="Menü">
    <div class="brand"><div class="seal">${esc((s.lawyer_name||'A').replace(/^Av\.?\s*/,'').charAt(0))}</div><div><b>${esc(s.office_name||'Hukuk Bürosu')}</b><small>${isL()?'Avukat paneli':'Müvekkil portalı'}</small></div></div>
    <nav class="nav">${nav.map(n=>`<a href="#${n[0]}" class="${(base===n[0]||(base==='dosya'&&n[0]==='dosyalar')||(base==='musteri'&&n[0]==='musteriler'))?'on':''}">${ic(n[2])}<span>${n[1]}</span></a>`).join('')}</nav>
-   <div class="who"><b>${esc(S.profile.full_name||S.user.email)}</b>${esc(S.user.email)}</div></aside>
-   <div class="main"><header class="top"><div class="mbrand"><div class="seal">${esc((s.lawyer_name||'A').replace(/^Av\.?\s*/,'').charAt(0))}</div></div><div class="t">${esc(title)}</div>
+   <div class="who"><b>${esc(S.profile.full_name||S.user.email)}</b>${esc(S.user.email)}<button class="btn out" id="lo2">${ic('out')} Çıkış yap</button></div></aside><div class="scrim" id="scrim"></div>
+   <div class="main"><header class="top"><button class="iconbtn menu" id="mb" aria-label="Menüyü aç" aria-expanded="false" aria-controls="side">${ic('menu')}</button><div class="mbrand"><div class="seal">${esc((s.lawyer_name||'A').replace(/^Av\.?\s*/,'').charAt(0))}</div><b>${esc(s.office_name||'Hukuk Bürosu')}</b></div><div class="t">${esc(title)}</div>
    <a class="iconbtn" href="#bildirimler" aria-label="Bildirimler">${ic('bell')}<span class="badge" id="bdg" style="display:none"></span></a>
    <button class="iconbtn" id="lo" aria-label="Çıkış yap" title="Çıkış yap">${ic('out')}</button></header>
    <section class="view" id="v"><div class="loading">Yükleniyor…</div></section></div></div>`;
-  document.getElementById('lo').onclick=logout; paintBadge();
+  document.getElementById('lo').onclick=logout; document.getElementById('lo2').onclick=logout; paintBadge();
+  const side=document.getElementById('side'), scrim=document.getElementById('scrim'), mb=document.getElementById('mb');
+  const setNav=o=>{ side.classList.toggle('open',o); scrim.classList.toggle('open',o); mb.setAttribute('aria-expanded',String(o)); document.body.style.overflow=o?'hidden':''; if(o) side.querySelector('a')?.focus(); else if(document.activeElement&&side.contains(document.activeElement)) mb.focus(); };
+  mb.onclick=()=>setNav(!side.classList.contains('open')); scrim.onclick=()=>setNav(false);
+  side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setNav(false)));
+  document.onkeydown=e=>{ if(e.key==='Escape'&&side.classList.contains('open')) setNav(false); };
+  document.body.style.overflow='';
   return document.getElementById('v');
 }
 async function route(){
@@ -579,7 +611,7 @@ async panel(v){
   const overdue=chs.filter(c=>c.due_date&&c.due_date<today());
   const byClient={}; msgs.forEach(m=>{ byClient[m.client_id]=byClient[m.client_id]||{n:0,name:m.clients?.full_name}; byClient[m.client_id].n++; });
   const active=cases.filter(c=>c.status!=='Kapandı').length;
-  v.innerHTML=`<div class="hd"><div><h1>${(h=>h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar')(new Date().getHours())}, ${esc((S.settings.lawyer_name||S.profile.full_name||'').replace(/^Av\.?\s*/,'').split(' ')[0])}</h1><p>${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</p></div><div class="actions"><button class="btn p" id="nc">Müvekkil ekle</button><button class="btn" id="nd">Dosya aç</button></div></div>
+  v.innerHTML=`<div class="hd"><div><h1>${(h=>h<6?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar')(new Date().getHours())}, ${esc((S.settings.lawyer_name||S.profile.full_name||'').replace(/^Av\.?\s*/,'').split(' ')[0])}</h1><p>${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</p></div><div class="actions"><button class="btn p" id="nc">Müvekkil ekle</button><button class="btn" id="nd">Dosya aç</button></div></div>
   <div class="hero"><div><div class="lbl">Bekleyen alacak</div><div class="kpi" style="font-size:clamp(34px,5vw,52px)">${money(open)}</div><p>${chs.length} açık ödeme kaydı${overdue.length?` · <b style="color:#ff9ca0">${overdue.length} gecikmiş</b>`:''}${reported.length?` · ${reported.length} müvekkil ödediğini bildirdi`:''}</p></div>
    <div class="side2"><div><div class="lbl">Aktif dosya</div><div class="kpi">${active}</div></div><div><div class="lbl">Müvekkil</div><div class="kpi">${cl.length} <span style="font-size:15px;color:#a5a29c;font-family:Inter">· ${cl.filter(c=>c.user_id).length} hesap bağlı</span></div></div></div></div>
   <div class="grid">
