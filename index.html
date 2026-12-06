@@ -202,6 +202,31 @@ body.chatmode .chatwrap{flex:1;height:auto;min-height:0;border:0;border-radius:0
  .toast{bottom:calc(20px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}
 }
 @keyframes sheet{from{transform:translateY(30px);opacity:0}}
+.req{border-color:#e7c675;background:var(--warnbg);margin-bottom:18px}.req-h{color:var(--warn);font-weight:700;margin-bottom:2px}.req .row{border-color:rgb(0 0 0/.08)}
+.cal-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:4px}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;padding:2px 2px 4px}
+.day{flex:none;width:58px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--ink);min-height:44px}
+.day small{font-size:12px;color:var(--mute);text-transform:capitalize}.day b{font-family:Newsreader,serif;font-size:21px;line-height:1}.day i{font-style:normal;color:var(--acc);font-size:12px;height:14px;letter-spacing:1px;line-height:14px}
+.day.today{border-color:var(--acc)}.day.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.day.on small,.day.on i{color:inherit}
+.cal-top .tabs{margin:0;flex:1}
+.agday h3{font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:600;color:var(--mute);margin:22px 0 8px;text-transform:capitalize}
+.agday .card{padding-block:6px}
+.ev{border-left:4px solid var(--line);padding-left:14px;margin-left:-6px}
+.k-durusma{border-left-color:var(--acc)}.k-son_gun{border-left-color:#d08a00}.k-gorusme,.k-randevu{border-left-color:var(--ok)}
+.evt{width:54px;font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;flex:none}
+.set{display:contents}
+.sec{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;margin-bottom:16px;padding:24px}
+.sec-h h3{margin-bottom:6px}.sec-h p{margin:0;color:var(--mute);font-size:14px}
+.two-f{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.two-f label.f:last-child{grid-column:1/-1}
+.two-f textarea.i,.sec textarea.i{min-height:80px}
+.ibanprev{background:var(--surf);border-radius:12px;padding:14px 16px;margin-top:4px}
+.savebar{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0 0 28px}
+.savebar .err{min-height:0}
+.linkbox{display:flex;gap:8px;align-items:center;background:var(--surf);border-radius:10px;padding:8px 8px 8px 14px;margin-bottom:14px}.linkbox code{flex:1;font-size:14px;overflow-wrap:anywhere}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0}
+@media(max-width:860px){.cal-top .tabs{margin-inline:-16px;padding-inline:16px;flex:1 1 100%}.cal-top>.btn{width:100%}.strip{margin-inline:-16px;padding-inline:16px}
+.sec{grid-template-columns:1fr;gap:12px;padding:18px}.two-f{grid-template-columns:1fr}
+.savebar{position:sticky;bottom:0;background:var(--bg);margin:0 -16px 16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5;flex-wrap:wrap}.savebar .btn{flex:1}.savebar .err:empty{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 </head>
@@ -711,25 +736,53 @@ async odemeler(v){
 },
 async takvim(v){
   const from=new Date(); from.setHours(0,0,0,0);
-  const [evs,aps]=await Promise.all([q(sb.from('events').select('*,clients(full_name),cases(title)').gte('starts_at',from.toISOString()).order('starts_at').limit(200)),q(sb.from('appointments').select('*,clients(full_name)').gte('requested_at',from.toISOString()).order('requested_at'))]);
-  const all=[...evs.map(e=>({t:e.starts_at,h:`<a class="row" href="${e.case_id?'#dosya/'+esc(e.case_id):'#takvim'}"><div class="amt" style="width:52px;text-align:left">${fT(e.starts_at)}</div><div class="grow"><div class="ttl">${esc(e.title)}</div><div class="sub">${KIND[e.kind]}${e.clients?' · '+esc(e.clients.full_name):''}${e.location?' · '+esc(e.location):''}</div></div></a>`})),
-    ...aps.filter(a=>a.status==='onaylandi').map(a=>({t:a.requested_at,h:`<div class="row"><div class="amt" style="width:52px;text-align:left">${fT(a.requested_at)}</div><div class="grow"><div class="ttl">Görüşme: ${esc(a.clients?.full_name)}</div><div class="sub">${esc(a.topic)} · ${MODE[a.mode]}</div></div></div>`}))].sort((a,b)=>a.t.localeCompare(b.t));
-  const days={}; all.forEach(x=>{ const k=new Date(x.t).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'}); (days[k]=days[k]||[]).push(x.h); });
-  v.innerHTML=`<div class="hd"><div><h1>Takvim</h1><p>Duruşmalar, son günler ve randevular</p></div><button class="btn p" id="ne">Tarih ekle</button></div>
-  <div class="two"><div class="card w">${Object.keys(days).length?Object.entries(days).map(([d,h])=>`<h3 style="margin:8px 0 2px;font-size:17px">${esc(d)}</h3><div class="list">${h.join('')}</div>`).join(''):'<div class="empty">Yaklaşan kayıt yok.</div>'}</div>
-  <div class="card"><h3>Randevu talepleri</h3><div class="list">${apRows(aps.filter(a=>a.status==='talep'))}</div></div></div>`;
-  bindAps(v); document.getElementById('ne').onclick=()=>eventForm();
+  const [evs,aps]=await Promise.all([q(sb.from('events').select('*,clients(full_name),cases(title)').gte('starts_at',from.toISOString()).order('starts_at').limit(300)),q(sb.from('appointments').select('*,clients(full_name)').gte('requested_at',from.toISOString()).order('requested_at'))]);
+  const pend=aps.filter(a=>a.status==='talep');
+  const items=[...evs.map(e=>({t:e.starts_at,k:e.kind,title:e.title,who:e.clients?.full_name||'',where:e.location||'',href:e.case_id?'#dosya/'+e.case_id:(e.client_id?'#musteri/'+e.client_id:'')})),...aps.filter(a=>a.status==='onaylandi').map(a=>({t:a.requested_at,k:'randevu',title:a.topic,who:a.clients?.full_name||'',where:MODE[a.mode],href:'#musteri/'+a.client_id}))].sort((a,b)=>a.t.localeCompare(b.t));
+  const KL={durusma:'Duruşma',son_gun:'Son gün',gorusme:'Görüşme',diger:'Diğer',randevu:'Randevu'};
+  const dk=d=>{ const t=new Date(d); return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(); };
+  const label=d=>{ const t=new Date(d); const diff=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-from)/86400000); const base=t.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'}); return diff===0?'Bugün · '+base:diff===1?'Yarın · '+base:base; };
+  const days=[...Array(14)].map((_,i)=>{ const d=new Date(from); d.setDate(d.getDate()+i); return d; });
+  let filt='all', sel=null;
+  v.innerHTML=`${pend.length?`<section class="card w req"><div class="req-h">${pend.length} randevu talebi onayınızı bekliyor</div><div class="list">${apRows(pend)}</div></section>`:''}
+  <div class="cal-top"><div class="strip" id="strip">${days.map((d,i)=>{ const k=dk(d), c=items.filter(x=>dk(x.t)===k).length; return `<button type="button" class="day${i===0?' today':''}" data-k="${k}" aria-pressed="false"><small>${i===0?'Bugün':d.toLocaleDateString('tr-TR',{weekday:'short'})}</small><b>${d.getDate()}</b><i>${c?'•'.repeat(Math.min(c,3)):''}</i></button>`; }).join('')}</div>
+  <div class="tabs" id="tb">${[['all','Tümü'],['durusma','Duruşma'],['son_gun','Son gün'],['gorusme','Görüşme'],['randevu','Randevu']].map((t,i)=>`<button type="button" class="${i?'':'on'}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <button class="btn p" id="ne">Tarih ekle</button></div>
+  <div id="ag"></div>`;
+  const draw=()=>{ const f=items.filter(x=>(filt==='all'||x.k===filt)&&(!sel||dk(x.t)===sel)); const groups=[];
+    f.forEach(x=>{ const k=dk(x.t); let g=groups.find(g=>g.k===k); if(!g){ g={k,t:x.t,list:[]}; groups.push(g); } g.list.push(x); });
+    document.getElementById('ag').innerHTML=groups.length?groups.map(g=>`<section class="agday"><h3>${esc(label(g.t))}</h3><div class="card w list">${g.list.map(x=>{ const tag=x.href?'a':'div'; return `<${tag} class="row ev k-${esc(x.k)}"${x.href?` href="${esc(x.href)}"`:''}><div class="evt">${fT(x.t)}</div><div class="grow"><div class="ttl">${esc(x.title)}</div><div class="sub">${[KL[x.k],x.who,x.where].filter(Boolean).map(esc).join(' · ')}</div></div></${tag}>`; }).join('')}</div></section>`).join(''):`<div class="card empty">${sel?'Bu gün için kayıt yok.':'Yaklaşan kayıt yok.'}</div>`; };
+  draw(); bindAps(v);
+  v.querySelectorAll('#strip .day').forEach(b=>b.onclick=()=>{ sel=sel===b.dataset.k?null:b.dataset.k; v.querySelectorAll('#strip .day').forEach(x=>{ x.classList.toggle('on',x.dataset.k===sel); x.setAttribute('aria-pressed',String(x.dataset.k===sel)); }); draw(); });
+  v.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>{ filt=b.dataset.t; v.querySelectorAll('#tb button').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
+  document.getElementById('ne').onclick=()=>eventForm();
 },
 async ayarlar(v){
   const s=S.settings;
-  const F=[['lawyer_name','Avukatın adı'],['office_name','Büro adı'],['phone','Telefon','tel'],['email','İletişim e-postası','email'],['address','Adres'],['iban','IBAN'],['account_holder','Hesap sahibi'],['bank_name','Banka'],['payment_note','Ödeme notu','textarea']];
-  v.innerHTML=`<div class="hd"><div><h1>Ayarlar</h1><p>Müvekkillerin gördüğü büro ve ödeme bilgileri</p></div></div>
-  <div class="two"><form class="card w" id="sf">${F.map(f=>field({name:f[0],label:f[1],type:f[2],value:s[f[0]]})).join('')}<div class="err"></div><button class="btn p">Kaydet</button></form>
-  <div class="card"><h3>Müvekkil nasıl katılır?</h3><ol style="padding-left:20px;margin:0"><li>Müvekkiller sayfasında kişiyi e-postasıyla ekleyin.</li><li>Davet mesajını kopyalayıp WhatsApp veya SMS ile gönderin.</li><li>Müvekkil aynı e-posta ile “Hesap oluştur” der, e-postasını onaylar.</li><li>Hesap otomatik bağlanır; dosyalarını, belgelerini ve ödemelerini görür.</li></ol><p class="hint" style="margin-top:14px">Uygulama adresi: <b style="overflow-wrap:anywhere">${esc(location.origin+location.pathname)}</b></p></div></div>`;
-  const sf=document.getElementById('sf');
-  sf.onsubmit=async e=>{ e.preventDefault(); const x={}; F.forEach(f=>x[f[0]]=sf.elements[f[0]].value.trim()); x.iban=x.iban.toUpperCase().replace(/\s+/g,' ');
-    if(x.iban && !/^TR\d{2}( ?\d{4}){5} ?\d{2}$/.test(x.iban.replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim())) { sf.querySelector('.err').textContent='IBAN TR ile başlamalı ve 26 karakter olmalı.'; return; }
-    try{ await q(sb.from('settings').update(x).eq('id',1)); S.settings={...s,...x}; toast('Ayarlar kaydedildi.'); route(); }catch(err){ sf.querySelector('.err').textContent=err.message; } };
+  const office=[['lawyer_name','Avukatın adı'],['office_name','Büro adı'],['phone','Telefon','tel'],['email','İletişim e-postası','email'],['address','Adres','textarea']];
+  const pay=[['iban','IBAN'],['account_holder','Hesap sahibi'],['bank_name','Banka'],['payment_note','Havale açıklaması notu','textarea']];
+  const F=[...office,...pay];
+  const url=location.origin+location.pathname;
+  v.innerHTML=`<form id="sf" class="set" novalidate>
+   <section class="card w sec"><div class="sec-h"><h3>Büro bilgileri</h3><p>Müvekkilleriniz bu bilgileri ana sayfalarında görür.</p></div><div class="sec-b two-f">${office.map(f=>field({name:f[0],label:f[1],type:f[2],value:s[f[0]]})).join('')}</div></section>
+   <section class="card w sec"><div class="sec-h"><h3>Ödeme bilgileri</h3><p>Müvekkillerin Ödemeler ekranında havale için gösterilir.</p></div><div class="sec-b">${pay.map(f=>field({name:f[0],label:f[1],type:f[2],value:s[f[0]],hint:f[0]==='iban'?'TR ile başlayan 26 karakter':''})).join('')}
+    <div class="ibanprev"><span class="lbl">Müvekkilin göreceği</span><div class="iban" id="ibp"></div><div class="hint" id="ihp"></div></div></div></section>
+   <div class="savebar"><span class="err" role="alert"></span><button class="btn p" id="sv">Değişiklikleri kaydet</button></div>
+  </form>
+  <section class="card w sec"><div class="sec-h"><h3>Müvekkil daveti</h3><p>Müvekkilleriniz bu adresten hesap açar.</p></div><div class="sec-b"><div class="linkbox"><code>${esc(url)}</code><button type="button" class="btn s" id="cpl">Kopyala</button></div><ol class="steps"><li>Müvekkiller sayfasında kişiyi e-postasıyla ekleyin.</li><li>Davet mesajını kopyalayıp WhatsApp veya SMS ile gönderin.</li><li>Müvekkil aynı e-postayla “Hesap oluştur” der ve e-postasını onaylar.</li><li>Hesap otomatik bağlanır; dosyalarını ve ödemelerini görür.</li></ol></div></section>
+  <section class="card w sec"><div class="sec-h"><h3>Hesabım</h3><p>${esc(S.user.email)}</p></div><div class="sec-b actions"><button type="button" class="btn" id="pw">Şifremi değiştir</button><button type="button" class="btn g d" id="lo3">Çıkış yap</button></div></section>`;
+  const sf=document.getElementById('sf'), er=sf.querySelector('.err');
+  const prev=()=>{ document.getElementById('ibp').textContent=sf.elements.iban.value.trim()||'IBAN girilmedi'; document.getElementById('ihp').textContent=[sf.elements.account_holder.value.trim(),sf.elements.bank_name.value.trim()].filter(Boolean).join(' · '); };
+  prev(); ['iban','account_holder','bank_name'].forEach(n=>sf.elements[n].addEventListener('input',prev));
+  sf.onsubmit=async e=>{ e.preventDefault(); er.textContent=''; const x={}; F.forEach(f=>x[f[0]]=sf.elements[f[0]].value.trim());
+    const raw=x.iban.replace(/\s/g,'').toUpperCase();
+    if(raw && !/^TR\d{24}$/.test(raw)){ er.textContent='IBAN TR ile başlamalı ve 26 karakter olmalı.'; sf.elements.iban.focus(); return; }
+    x.iban=raw?raw.replace(/(.{4})/g,'$1 ').trim():'';
+    const b=document.getElementById('sv'); b.disabled=true;
+    try{ await q(sb.from('settings').update(x).eq('id',1)); S.settings={...s,...x}; toast('Ayarlar kaydedildi.'); route(); }catch(err){ er.textContent=err.message; b.disabled=false; } };
+  document.getElementById('cpl').onclick=async()=>{ try{ await navigator.clipboard.writeText(url); toast('Adres kopyalandı.'); }catch(e){ toast('Kopyalanamadı, adresi elle seçebilirsiniz.'); } };
+  document.getElementById('lo3').onclick=logout;
+  document.getElementById('pw').onclick=()=>form({title:'Şifremi değiştir',submit:'Şifreyi güncelle',fields:[{name:'p',label:'Yeni şifre (en az 8 karakter)',type:'password',required:true},{name:'p2',label:'Yeni şifre (tekrar)',type:'password',required:true}],onSubmit:async x=>{ if(x.p.length<8) throw new Error('Şifre en az 8 karakter olmalı.'); if(x.p!==x.p2) throw new Error('Şifreler aynı değil.'); const {error}=await sb.auth.updateUser({password:x.p}); if(error) throw error; toast('Şifreniz güncellendi.'); }});
 },
 bildirimler:notifView
 };
