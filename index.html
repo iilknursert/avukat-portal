@@ -214,6 +214,19 @@ body.chatmode .chatwrap{flex:1;height:auto;min-height:0;border:0;border-radius:0
 @keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
 .loading{padding:60px;text-align:center;color:var(--mute)}
 .search{max-width:320px}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 6px 12px 12px;box-shadow:0 12px 40px rgb(0 0 0/.18);animation:sheet .3s ease}
+.inst .seal{width:44px;height:44px;font-size:20px;flex:none;border-radius:12px}
+.inst b{display:block;font-size:15px}.inst span{display:block;font-size:13px;color:var(--mute)}
+.inst-x{width:40px;height:40px;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);cursor:pointer;flex:none;border-radius:10px}
+body.chatmode .inst{display:none}
+body:has(.inst) .view,body:has(.inst) .auth-form{padding-bottom:120px}
+.isteps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:14px}
+.isteps li{display:flex;gap:12px;align-items:center}
+.ist-i{width:42px;height:42px;border-radius:12px;background:var(--surf);display:grid;place-items:center;flex:none;color:var(--acc)}
+.stepn{font-size:18px}
+.qrbox{display:flex;gap:18px;align-items:center;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:14px}
+.qrbox canvas{width:132px;height:132px;flex:none;border-radius:8px;background:#fff}
+.qrbox p{margin:4px 0 10px}
 @media(max-width:860px){
  h1{font-size:26px}
  .hd{margin-bottom:16px}
@@ -625,6 +638,8 @@ async function caseDetail(v,id){
 }
 
 /* ---------- lawyer forms ---------- */
+function inviteText(c){ const url=location.origin+location.pathname; return `Merhaba ${c.full_name},\n\n${S.settings.office_name||'Büromuzun'} müvekkil portalından dosyanızdaki gelişmeleri, belgelerinizi ve ödemelerinizi takip edebilir, bana buradan yazabilirsiniz:\n${url}\n\n1. Linke dokunun ve “Hesap oluştur”a basın.\n2. ${c.email} adresinizle kayıt olun, e-postanıza gelen onay bağlantısına tıklayın.\n3. Ekranın altında çıkan “Ekle” düğmesiyle uygulamayı telefonunuza ekleyin.\n\n${S.settings.lawyer_name||''}`; }
+function waLink(c){ let p=String(c.phone||'').replace(/\D/g,''); if(p.startsWith('0')) p='90'+p.slice(1); else if(p.length===10) p='90'+p; return 'https://wa.me/'+(p.length>=11?p:'')+'?text='+encodeURIComponent(inviteText(c)); }
 async function clientOpts(){ const cl=await q(sb.from('clients').select('id,full_name').order('full_name')); return cl.map(c=>[c.id,c.full_name]); }
 async function caseForm(c={}){
   const opts=c.id?null:await clientOpts();
@@ -736,7 +751,7 @@ async musteri(v,id){
    <div class="actions"><a class="btn p" href="#mesajlar/${esc(id)}">Mesaj yaz</a><button class="btn" id="ed">Düzenle</button><button class="btn g d" id="dl">Sil</button></div></div>
   <div class="card meta"><div><span>E-posta</span><b style="overflow-wrap:anywhere">${esc(c.email)}</b></div>${c.phone?`<div><span>Telefon</span><b>${esc(c.phone)}</b></div>`:''}${c.address?`<div><span>Adres</span><b>${esc(c.address)}</b></div>`:''}<div><span>Bekleyen borç</span><b>${money(due)}</b></div></div>
   ${c.notes?`<div class="card w" style="margin-top:12px"><div class="lbl">Özel not · sadece siz görürsünüz</div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(c.notes)}</p></div>`:''}
-  ${!c.user_id?`<div class="card w" style="margin-top:12px"><div class="lbl">Davet</div><p style="margin:6px 0 10px">Müvekkiliniz bu uygulamada <b>${esc(c.email)}</b> ile “Hesap oluştur” derse dosyalarını görür.</p><button class="btn s" id="inv">Davet mesajını kopyala</button></div>`:''}
+  ${!c.user_id?`<div class="card w" style="margin-top:12px"><div class="lbl">Davet</div><p style="margin:6px 0 10px">Müvekkiliniz bu uygulamada <b>${esc(c.email)}</b> ile “Hesap oluştur” derse dosyalarını görür.</p><div class="actions"><a class="btn s p" href="${esc(waLink(c))}" target="_blank" rel="noopener">${ic('chat')} WhatsApp'tan gönder</a><button class="btn s" id="inv">Mesajı kopyala</button></div></div>`:''}
   <div class="two" style="margin-top:18px"><div class="card w"><div class="hd" style="margin-bottom:6px"><h3>Dosyalar</h3><button class="btn s p" id="nd">Dosya aç</button></div><div class="list">${cases.length?cases.map(k=>`<a class="row" href="#dosya/${esc(k.id)}"><div class="grow"><div class="ttl">${esc(k.title)}</div><div class="sub">${esc([k.court,k.case_no].filter(Boolean).join(' · '))}</div></div>${stPill(k.status)}</a>`).join(''):'<div class="empty">Dosya yok.</div>'}</div></div>
   <div style="display:flex;flex-direction:column;gap:16px"><div class="card"><div class="hd" style="margin-bottom:6px"><h3>Ödemeler</h3><button class="btn s p" id="nch">Ekle</button></div><div class="list">${chargeRows(chs,false)}</div></div>
   <div class="card"><div class="hd" style="margin-bottom:6px"><h3>Belgeler</h3><button class="btn s p" id="nup">Yükle</button></div><div class="list">${docRows(docs,cases,true)}</div></div>
@@ -748,7 +763,7 @@ async musteri(v,id){
   document.getElementById('nch').onclick=()=>chargeForm({client_id:id});
   document.getElementById('nev').onclick=()=>eventForm({client_id:id});
   document.getElementById('nup').onclick=()=>form({title:'Belge yükle',submit:'Yükle ve bildir',fields:[{name:'f',label:'Dosya (en fazla 20 MB)',type:'file',required:true},{name:'c',label:'İlgili dosya',type:'select',options:caseOpts(cases)}],onSubmit:async x=>{ await uploadDoc(id,x.f,x.c); toast('Belge yüklendi.'); route(); }});
-  const inv=document.getElementById('inv'); if(inv) inv.onclick=async()=>{ const t=`Merhaba ${c.full_name}, dosyanızla ilgili gelişmeleri, belgeleri ve ödemeleri artık şu adresten takip edebilirsiniz: ${location.origin+location.pathname}\n“Hesap oluştur” diyerek ${c.email} adresinizle kayıt olmanız yeterli.\n${S.settings.lawyer_name||''}`; try{ await navigator.clipboard.writeText(t); toast('Davet mesajı kopyalandı.'); }catch(e){ modal(`<h3>Davet mesajı</h3><textarea class="i" style="min-height:160px">${esc(t)}</textarea>`); } };
+  const inv=document.getElementById('inv'); if(inv) inv.onclick=async()=>{ const t=inviteText(c); try{ await navigator.clipboard.writeText(t); toast('Davet mesajı kopyalandı.'); }catch(e){ modal(`<h3>Davet mesajı</h3><textarea class="i" style="min-height:160px">${esc(t)}</textarea>`); } };
 },
 async dosyalar(v){
   const cases=await q(sb.from('cases').select('*,clients(full_name)').order('updated_at',{ascending:false}));
@@ -818,7 +833,7 @@ async ayarlar(v){
     <div class="ibanprev"><span class="lbl">Müvekkilin göreceği</span><div class="iban" id="ibp"></div><div class="hint" id="ihp"></div></div></div></section>
    <div class="savebar"><span class="err" role="alert"></span><button class="btn p" id="sv">Değişiklikleri kaydet</button></div>
   </form>
-  <section class="card w sec"><div class="sec-h"><h3>Müvekkil daveti</h3><p>Müvekkilleriniz bu adresten hesap açar.</p></div><div class="sec-b"><div class="linkbox"><code>${esc(url)}</code><button type="button" class="btn s" id="cpl">Kopyala</button></div><ol class="steps"><li>Müvekkiller sayfasında kişiyi e-postasıyla ekleyin.</li><li>Davet mesajını kopyalayıp WhatsApp veya SMS ile gönderin.</li><li>Müvekkil aynı e-postayla “Hesap oluştur” der ve e-postasını onaylar.</li><li>Hesap otomatik bağlanır; dosyalarını ve ödemelerini görür.</li></ol></div></section>
+  <section class="card w sec"><div class="sec-h"><h3>Müvekkil daveti</h3><p>Müvekkilleriniz bu adresten hesap açar.</p></div><div class="sec-b"><div class="linkbox"><code>${esc(url)}</code><button type="button" class="btn s" id="cpl">Kopyala</button></div><div class="qrbox"><canvas id="qrc" width="336" height="336" aria-label="Uygulama adresinin QR kodu"></canvas><div><b>Büro için QR kod</b><p class="hint">Masaya ya da kartvizite koyun; müvekkil telefonunun kamerasıyla okutup açar.</p><button type="button" class="btn s" id="qrdl">Afiş olarak indir</button></div></div><ol class="steps"><li>Müvekkiller sayfasında kişiyi e-postasıyla ekleyin.</li><li>Müvekkil sayfasındaki “WhatsApp'tan gönder” ile davet linkini iletin.</li><li>Müvekkil aynı e-postayla “Hesap oluştur” der ve e-postasını onaylar.</li><li>Hesap otomatik bağlanır. Uygulama, ekrandaki “Ekle” düğmesiyle telefona eklenir.</li></ol></div></section>
   <section class="card w sec"><div class="sec-h"><h3>Hesabım</h3><p>${esc(S.user.email)}</p></div><div class="sec-b actions"><button type="button" class="btn" id="pw">Şifremi değiştir</button><button type="button" class="btn g d" id="lo3">Çıkış yap</button></div></section>`;
   const sf=document.getElementById('sf'), er=sf.querySelector('.err');
   const prev=()=>{ document.getElementById('ibp').textContent=sf.elements.iban.value.trim()||'IBAN girilmedi'; document.getElementById('ihp').textContent=[sf.elements.account_holder.value.trim(),sf.elements.bank_name.value.trim()].filter(Boolean).join(' · '); };
@@ -831,6 +846,20 @@ async ayarlar(v){
     try{ await q(sb.from('settings').update(x).eq('id',1)); S.settings={...s,...x}; toast('Ayarlar kaydedildi.'); route(); }catch(err){ er.textContent=err.message; b.disabled=false; } };
   document.getElementById('cpl').onclick=async()=>{ try{ await navigator.clipboard.writeText(url); toast('Adres kopyalandı.'); }catch(e){ toast('Kopyalanamadı, adresi elle seçebilirsiniz.'); } };
   document.getElementById('lo3').onclick=logout;
+  const qc=document.getElementById('qrc'); const init=(s.lawyer_name||'A').replace(/^Av\.?\s*/,'').charAt(0)||'A';
+  loadQR().then(()=>{ const m=qrMatrix(url); const x=qc.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,336,336); drawQR(x,m,16,16,304,'#17181c'); }).catch(()=>{ qc.replaceWith(Object.assign(document.createElement('p'),{className:'hint',textContent:'QR kod yüklenemedi, internet bağlantınızı kontrol edin.'})); });
+  document.getElementById('qrdl').onclick=async()=>{ try{ await loadQR(); const m=qrMatrix(url); const c=document.createElement('canvas'); c.width=1080; c.height=1440; const x=c.getContext('2d');
+    x.fillStyle='#ffffff'; x.fillRect(0,0,1080,1440); x.fillStyle='#1b1c20'; x.fillRect(0,0,1080,340);
+    x.fillStyle='#8c1d24'; x.beginPath(); x.arc(540,118,58,0,Math.PI*2); x.fill(); x.textAlign='center'; x.textBaseline='middle';
+    x.fillStyle='#fff'; x.font='600 60px Georgia, serif'; x.fillText(init,540,122);
+    x.font='600 54px Georgia, serif'; x.fillText(s.office_name||'Hukuk Bürosu',540,232);
+    x.fillStyle='#b9b6b0'; x.font='32px Inter, Arial, sans-serif'; x.fillText([s.lawyer_name,'Müvekkil portalı'].filter(Boolean).join(' · '),540,290);
+    x.fillStyle='#17181c'; x.font='600 46px Inter, Arial, sans-serif'; x.fillText('Dosyanızı telefonunuzdan takip edin',540,430);
+    drawQR(x,m,240,500,600,'#17181c');
+    x.fillStyle='#5f6168'; x.font='34px Inter, Arial, sans-serif'; x.fillText('Telefonunuzun kamerasıyla okutun',540,1180);
+    x.font='26px Inter, Arial, sans-serif'; x.fillText(url.replace(/^https?:\/\//,''),540,1240);
+    const b=await new Promise(r=>c.toBlob(r,'image/png')); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='muvekkil-portali-qr.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast('QR afişi indirildi.');
+  }catch(e){ fail(e); } };
   document.getElementById('pw').onclick=()=>form({title:'Şifremi değiştir',submit:'Şifreyi güncelle',fields:[{name:'p',label:'Yeni şifre (en az 8 karakter)',type:'password',required:true},{name:'p2',label:'Yeni şifre (tekrar)',type:'password',required:true}],onSubmit:async x=>{ if(x.p.length<8) throw new Error('Şifre en az 8 karakter olmalı.'); if(x.p!==x.p2) throw new Error('Şifreler aynı değil.'); const {error}=await sb.auth.updateUser({password:x.p}); if(error) throw error; toast('Şifreniz güncellendi.'); }});
 },
 bildirimler:notifView
@@ -842,7 +871,36 @@ sb.auth.onAuthStateChange((ev)=>{
   else if(ev==='SIGNED_IN' && !S.user){ setTimeout(boot,0); }
   else if(ev==='SIGNED_OUT'){ S.user=null; }
 });
-(async()=>{ await loadSettings(); boot(); })();
+/* ---------- install + QR ---------- */
+function loadQR(){ return window.qrcode?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
+function qrMatrix(text){ const q=window.qrcode(0,'M'); q.addData(text); q.make(); return {n:q.getModuleCount(),dark:(r,c)=>q.isDark(r,c)}; }
+function drawQR(ctx,m,x,y,size,color){ const cell=size/m.n; ctx.fillStyle=color; for(let r=0;r<m.n;r++) for(let c=0;c<m.n;c++) if(m.dark(r,c)) ctx.fillRect(Math.floor(x+c*cell),Math.floor(y+r*cell),Math.ceil(cell),Math.ceil(cell)); }
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; showInstall(); });
+window.addEventListener('appinstalled',()=>{ document.getElementById('inst')?.remove(); });
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isPhone=()=>matchMedia('(max-width: 860px)').matches&&matchMedia('(pointer: coarse)').matches;
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function showInstall(){
+  if(isStandalone()||!isPhone()||document.getElementById('inst')) return;
+  if(Date.now()-(+lsGet('instDismiss')||0)<7*86400000) return;
+  const el=document.createElement('div'); el.id='inst'; el.className='inst'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Uygulamayı telefona ekle');
+  el.innerHTML=`<div class="seal">${esc((S.settings.lawyer_name||'A').replace(/^Av\.?\s*/,'').charAt(0)||'A')}</div><div class="grow"><b>Telefonuna ekle</b><span>Ana ekrandan tek dokunuşla açılır.</span></div><button type="button" class="btn p s" id="instGo">Ekle</button><button type="button" class="inst-x" id="instX" aria-label="Kapat">×</button>`;
+  document.body.appendChild(el);
+  el.querySelector('#instX').onclick=()=>{ lsSet('instDismiss',String(Date.now())); el.remove(); };
+  el.querySelector('#instGo').onclick=async()=>{ if(deferredPrompt){ deferredPrompt.prompt(); const r=await deferredPrompt.userChoice.catch(()=>null); deferredPrompt=null; if(r&&r.outcome==='accepted') el.remove(); } else installHelp(); };
+}
+function installHelp(){
+  const ios=isIOS();
+  const share='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+  const plus='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+  const steps=ios?[[share,'Ekranın altındaki <b>Paylaş</b> simgesine dokunun.'],[plus,'Listeyi kaydırıp <b>Ana Ekrana Ekle</b>’yi seçin.'],['<b class="stepn">3</b>','Sağ üstteki <b>Ekle</b>’ye dokunun.']]:[['<b class="stepn">⋮</b>','Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokunun.'],[plus,'<b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>’yi seçin.'],['<b class="stepn">✓</b>','Onaylayın; simge ana ekranınıza gelir.']];
+  const ov=modal(`<h3>Telefona ekleme</h3><ol class="isteps">${steps.map(x=>`<li><span class="ist-i">${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ol><p class="hint">${ios?'Bu adımlar Safari’de çalışır. Linki başka bir uygulamada açtıysanız önce Safari’de açın.':'Linki WhatsApp içinde açtıysanız önce menüden “Chrome’da aç”ı seçin.'}</p><div class="foot"><button type="button" class="btn p" data-ok>Tamam</button></div>`);
+  ov.querySelector('[data-ok]').onclick=()=>ov.remove();
+}
+(async()=>{ await loadSettings(); await boot(); setTimeout(showInstall,1500); })();
 }
 </script>
 </body>
