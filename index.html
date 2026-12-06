@@ -37,19 +37,43 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* auth */
-.auth{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.auth-art{background:var(--side);color:var(--side-ink);padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.auth-art svg{position:absolute;right:-60px;bottom:-40px;width:min(520px,80%);opacity:.95}
-.auth-art h1{font-size:clamp(32px,4.5vw,52px);max-width:12ch;position:relative}
-.auth-art p{color:#b9b6b0;max-width:36ch;position:relative}
+.auth{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg)}
 .seal{width:44px;height:44px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-family:Newsreader,serif;font-weight:600;font-size:20px}
-.auth-form{display:grid;place-items:center;padding:32px 20px}
+.auth-art{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 0% 0%,#2a2c32 0%,#17181c 62%);color:var(--side-ink);padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;gap:40px}
+.auth-art::after{content:"";position:absolute;right:-120px;bottom:-120px;width:420px;height:420px;border-radius:50%;border:60px solid rgb(140 29 36/.22);pointer-events:none}
+.aa-top{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.aa-top b{display:block;font-family:Newsreader,serif;font-size:22px;line-height:1.15}
+.aa-top span{color:#a8a59f;font-size:14px}
+.seal.lg{width:52px;height:52px;font-size:24px;flex:none;box-shadow:0 0 0 6px rgb(140 29 36/.25)}
+.aa-mid{margin:auto 0;position:relative;z-index:1}
+.aa-mid h1{font-size:clamp(30px,3.6vw,46px);max-width:14ch;margin-bottom:28px}
+.aa-list{list-style:none;margin:0;padding:0;display:grid;gap:18px;max-width:420px}
+.aa-list li{display:flex;gap:14px;align-items:flex-start}
+.aa-list .ico{width:40px;height:40px;padding:10px;border-radius:12px;background:rgb(255 255 255/.07);color:#ff9a9f;flex:none}
+.aa-list b{display:block;font-weight:600;color:#fff;margin-bottom:2px}
+.aa-list span{color:#b9b6b0;font-size:15px;line-height:1.45}
+.aa-foot{margin:0;color:#8f8c86;font-size:13px;position:relative;z-index:1}
+.auth-form{display:grid;place-items:center;padding:40px 24px}
 .auth-card{width:100%;max-width:400px}
-.auth-card h2{margin-bottom:6px}
-.seg{display:flex;gap:4px;background:var(--surf);border-radius:10px;padding:4px;margin:20px 0}
-.seg button{flex:1;border:0;background:none;padding:10px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--mute);min-height:44px}
+.auth-card h2{font-size:30px;margin-bottom:6px}
+.auth-sub{color:var(--mute);margin:0 0 22px}
+.seg{display:flex;gap:4px;background:var(--surf);border-radius:12px;padding:4px;margin:0 0 22px}
+.seg button{flex:1;border:0;background:none;padding:10px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--mute);min-height:44px}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
-@media(max-width:760px){.auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}.auth-art{min-height:220px}.auth-art svg{width:260px;right:-40px;bottom:-60px;opacity:.5}}
+.auth-card .btn.p{min-height:50px;font-size:16px;margin-top:4px}
+.auth-card form p{text-align:center;margin:16px 0 0}
+.auth-note{margin:28px 0 0;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px;text-align:center}
+.pw{position:relative;display:block}.pw .i{padding-right:52px}
+.pwt{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:40px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:8px;display:grid;place-items:center}
+@media(max-width:860px){
+ .auth{grid-template-columns:1fr;grid-template-rows:auto 1fr;background:var(--surf)}
+ .auth-art{padding:calc(26px + env(safe-area-inset-top)) 22px 70px;gap:20px;border-radius:0 0 28px 28px}
+ .auth-art::after{width:260px;height:260px;border-width:40px;right:-90px;bottom:-120px}
+ .aa-mid{margin:0}.aa-mid h1{font-size:28px;margin:0}.aa-list,.aa-foot{display:none}
+ .auth-form{place-items:start center;padding:0 16px calc(28px + env(safe-area-inset-bottom));margin-top:-42px;position:relative;z-index:2}
+ .auth-card{background:var(--bg);border-radius:20px;padding:24px 20px;box-shadow:0 10px 40px rgb(0 0 0/.12)}
+ .auth-card h2{font-size:26px}
+}
 
 /* form */
 label.f{display:block;margin-bottom:14px}
@@ -278,6 +302,8 @@ const IC = {
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
  out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.1 6.1C3.6 7.9 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
 };
@@ -328,24 +354,23 @@ const q = async p => { const {data,error}=await p; if(error) throw error; return
 
 /* ---------- auth ---------- */
 function authView(mode='login'){
-  const s=S.settings;
+  const s=S.settings; const init=esc((s.lawyer_name||'Av').replace(/^Av\.?\s*/,'').charAt(0)||'A');
   $app.innerHTML=`<div class="auth">
-  <div class="auth-art">
-    <div class="seal">${esc((s.lawyer_name||'Av').replace(/^Av\.?\s*/,'').charAt(0)||'A')}</div>
-    <div><h1>${esc(s.office_name||'Hukuk Bürosu')}</h1><p>${esc(s.lawyer_name||'')} — dosyalarınız, mesajlarınız, belgeleriniz ve ödemeleriniz tek yerde.</p></div>
-    <svg viewBox="0 0 400 300" aria-hidden="true"><g fill="none" stroke-linecap="round">
-      <rect x="70" y="60" width="230" height="200" rx="10" fill="#2a2c31"/><rect x="95" y="40" width="230" height="200" rx="10" fill="#33363c"/>
-      <rect x="120" y="20" width="230" height="210" rx="10" fill="#f4f2ee"/><path d="M145 60h150M145 85h170M145 110h120M145 135h160M145 160h90" stroke="#c9c5bd" stroke-width="7"/>
-      <circle cx="300" cy="190" r="30" fill="#8c1d24"/><circle cx="300" cy="190" r="21" stroke="#c4555b" stroke-width="2"/>
-      <path d="M290 190l7 7 13-14" stroke="#fff" stroke-width="4"/></g></svg>
-  </div>
-  <div class="auth-form"><div class="auth-card" id="ac"></div></div></div>`;
+  <aside class="auth-art">
+    <div class="aa-top"><div class="seal lg">${init}</div><div><b>${esc(s.office_name||'Hukuk Bürosu')}</b><span>${esc(s.lawyer_name||'Müvekkil portalı')}</span></div></div>
+    <div class="aa-mid"><h1>Dosyanız her an elinizin altında.</h1>
+    <ul class="aa-list"><li>${ic('folder')}<span><b>Dosya takibi</b>Davanızdaki her gelişme ve duruşma tarihi</span></li><li>${ic('chat')}<span><b>Doğrudan iletişim</b>Avukatınızla güvenli mesajlaşma</span></li><li>${ic('lira')}<span><b>Ödeme ve belgeler</b>Borç durumu ve evraklarınız tek yerde</span></li></ul></div>
+    <p class="aa-foot">Bilgileriniz şifreli bağlantıyla korunur.</p>
+  </aside>
+  <main class="auth-form"><div class="auth-card" id="ac"></div></main></div>`;
   renderAuthCard(mode);
 }
+function addEyes(root){ root.querySelectorAll('input[type=password]').forEach(i=>{ if(i.parentElement.classList.contains('pw')) return; const w=document.createElement('span'); w.className='pw'; i.replaceWith(w); w.appendChild(i); const b=document.createElement('button'); b.type='button'; b.className='pwt'; b.setAttribute('aria-label','Şifreyi göster'); b.innerHTML=ic('eye'); b.onclick=()=>{ const show=i.type==='password'; i.type=show?'text':'password'; b.setAttribute('aria-label',show?'Şifreyi gizle':'Şifreyi göster'); b.innerHTML=ic(show?'eyeoff':'eye'); }; w.appendChild(b); }); }
 function renderAuthCard(mode){
   const ac=document.getElementById('ac');
   if(mode==='recovery'){
     ac.innerHTML=`<h2>Yeni şifre belirleyin</h2><p class="hint">En az 8 karakter kullanın.</p><form id="af" style="margin-top:18px">${field({name:'p',label:'Yeni şifre',type:'password',required:true})}<div class="err"></div><button class="btn p w100">Şifreyi kaydet</button></form>`;
+    addEyes(ac);
     ac.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const p=e.target.p.value; if(p.length<8) return e.target.querySelector('.err').textContent='Şifre en az 8 karakter olmalı.';
       const {error}=await sb.auth.updateUser({password:p}); if(error) return e.target.querySelector('.err').textContent=error.message; S.recovery=false; toast('Şifreniz güncellendi.'); boot(); };
     return;
@@ -354,8 +379,10 @@ function renderAuthCard(mode){
   let body='';
   if(mode==='login') body=`${field({name:'e',label:'E-posta',type:'email',required:true})}${field({name:'p',label:'Şifre',type:'password',required:true})}<div class="err"></div><button class="btn p w100">Giriş yap</button><p style="text-align:center"><a href="#" data-m="reset">Şifremi unuttum</a></p>`;
   if(mode==='signup') body=`${field({name:'n',label:'Ad soyad',required:true})}${field({name:'e',label:'E-posta',type:'email',required:true,hint:'Avukatınıza verdiğiniz e-posta adresini kullanın.'})}${field({name:'p',label:'Şifre (en az 8 karakter)',type:'password',required:true})}<div class="err"></div><button class="btn p w100">Hesap oluştur</button>`;
-  if(mode==='reset') body=`<p class="hint">E-posta adresinize şifre yenileme bağlantısı göndereceğiz.</p>${field({name:'e',label:'E-posta',type:'email',required:true})}<div class="err"></div><button class="btn p w100">Bağlantı gönder</button><p style="text-align:center"><a href="#" data-m="login">Girişe dön</a></p>`;
-  ac.innerHTML=`<h2>${mode==='signup'?'Hesap oluşturun':mode==='reset'?'Şifre yenileme':'Hoş geldiniz'}</h2><p class="hint">Müvekkil ve avukat girişi</p>${mode!=='reset'?seg:''}<form id="af">${body}</form>`;
+  if(mode==='reset') body=`${field({name:'e',label:'E-posta',type:'email',required:true})}<div class="err"></div><button class="btn p w100">Bağlantı gönder</button><p style="text-align:center"><a href="#" data-m="login">Girişe dön</a></p>`;
+  const T={login:['Giriş yap','Hesabınıza giriş yapın'],signup:['Hesap oluştur','Avukatınıza verdiğiniz e-posta adresiyle kayıt olun'],reset:['Şifre yenileme','E-posta adresinize yenileme bağlantısı göndereceğiz']}[mode];
+  ac.innerHTML=`<h2>${T[0]}</h2><p class="auth-sub">${T[1]}</p>${mode!=='reset'?seg:''}<form id="af">${body}</form>${mode==='reset'?'':'<p class="auth-note">Bu portal yalnızca büromuzun müvekkilleri içindir. Hesabınız, avukatınızın kaydettiği e-posta adresiyle otomatik eşleşir.</p>'}`;
+  addEyes(ac);
   ac.querySelectorAll('[data-m]').forEach(b=>b.onclick=e=>{ e.preventDefault(); renderAuthCard(b.dataset.m); });
   const fm=ac.querySelector('form'), er=fm.querySelector('.err'), btn=fm.querySelector('.btn.p');
   fm.onsubmit=async e=>{
