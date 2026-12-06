@@ -161,8 +161,13 @@ a.row:hover{background:var(--surf)}
 .msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--surf)}
 .b{max-width:78%;padding:10px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 .b.me{align-self:flex-end;background:var(--acc);color:#fff;border-color:var(--acc)}
-.b small{display:block;font-size:11.5px;opacity:.7;margin-top:4px}
-.day{align-self:center;font-size:12px;color:var(--mute);margin:6px 0}
+.b small{float:right;font-size:11px;opacity:.8;margin:9px 0 -5px 12px;line-height:1;white-space:nowrap}
+.b::after{content:"";display:block;clear:both}
+.tick{font-style:normal;margin-left:4px;letter-spacing:-2px}.tick.rd{color:#a9dcff}
+.dsep{align-self:center;margin:8px 0}.dsep span{display:inline-block;background:var(--bg);border:1px solid var(--line);color:var(--mute);font-size:12px;font-weight:500;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.ctime{font-size:12px;color:var(--mute);white-space:nowrap;flex:none;font-weight:400}
+.cl2{display:flex;justify-content:space-between;gap:8px;align-items:center}.cl2 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl2 .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;margin-top:2px}
+@media(max-width:760px){.chatwrap:not(.has):not(.solo) #cp{display:none}}
 .composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .composer textarea{flex:1;min-height:44px;height:44px;max-height:140px;resize:none;border-radius:22px;padding:10px 16px}
 .composer .btn{border-radius:22px}
@@ -287,7 +292,8 @@ function modal(html){
   ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
   document.addEventListener('keydown',function k(e){ if(e.key==='Escape'){ ov.remove(); document.removeEventListener('keydown',k);} });
   document.body.appendChild(ov);
-  const first=ov.querySelector('input,select,textarea'); if(first) first.focus();
+  const first=ov.querySelector('input,select,textarea'); if(first && matchMedia('(hover:hover) and (pointer:fine)').matches) first.focus();
+  ov.addEventListener('focusin',e=>{ if(e.target.matches('input,select,textarea')) setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),350); });
   return ov;
 }
 function field(f){
@@ -429,14 +435,15 @@ function shell(view, title){
 }
 async function route(){
   if(!S.user || !S.profile) return;
-  if(S.msgChan){ sb.removeChannel(S.msgChan); S.msgChan=null; }
   const h=decodeURIComponent(location.hash.slice(1)); const [name,param]=h.split('/');
+  if(isL() && name==='mesajlar' && S.lastNav==='mesajlar' && document.getElementById('cw2')){ await switchChat(param); return; }
+  if(S.msgChan){ sb.removeChannel(S.msgChan); S.msgChan=null; }
   const V=isL()?LV:CV; const def=isL()?'panel':'ana';
   const fn=V[name]||V[def];
   const navName=V[name]?name:def;
   const all=[...CNAV,...LNAV,['bildirimler','Bildirimler'],['dosya','Dosya'],['musteri','Müvekkil']];
   const title=navName===def?(S.settings.office_name||'Hukuk Bürosu'):(all.find(n=>n[0]===navName)||[0,''])[1];
-  document.body.classList.toggle('chatmode',navName==='mesajlar');
+  document.body.classList.toggle('chatmode',navName==='mesajlar'); S.lastNav=navName;
   const v=shell(navName,title);
   try{ await fn(v,param);
     const keep=navName===def||navName==='dosya'||navName==='musteri'||(navName==='dosyalar'&&param);
@@ -455,13 +462,25 @@ async function notifView(v){
   if(ra) ra.onclick=async()=>{ await sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null); S.unread=0; route(); };
   v.querySelectorAll('a.row').forEach(a=>a.addEventListener('click',()=>{ sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',a.dataset.id).then(refreshBadge); }));
 }
+async function switchChat(id){
+  if(S.msgChan){ sb.removeChannel(S.msgChan); S.msgChan=null; }
+  const w=document.getElementById('cw2'), cp=document.getElementById('cp');
+  w.classList.toggle('has',!!id);
+  w.querySelectorAll('.convs a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  const a=id?[...w.querySelectorAll('.convs a')].find(x=>x.dataset.id===id):null;
+  if(!a){ cp.innerHTML='<div class="empty" style="margin:auto">Soldan bir müvekkil seçin.</div>'; return; }
+  a.querySelector('.pill')?.remove();
+  try{ await chatPane(cp,id,a.dataset.name); }catch(e){ fail(e); }
+}
 async function chatPane(el, clientId, title){
   el.innerHTML=`<div class="chat"><div class="row" style="padding:12px 16px;border-bottom:1px solid var(--line)">${isL()?'<a href="#mesajlar" class="btn g s" aria-label="Geri">←</a>':''}<div class="grow ttl">${esc(title)}</div></div><div class="msgs" id="ms"></div>
   <form class="composer" id="cf"><textarea class="i" name="b" placeholder="Mesajınızı yazın…" required maxlength="5000"></textarea><button class="btn p">Gönder</button></form></div>`;
   const ms=el.querySelector('#ms');
-  const draw=list=>{ let last=''; ms.innerHTML=list.length?list.map(m=>{ const d=fD(m.created_at); const sep=d!==last?`<div class="day">${d}</div>`:''; last=d; return sep+`<div class="b ${m.sender_id===S.user.id?'me':''}">${esc(m.body)}<small>${fT(m.created_at)}${m.sender_id===S.user.id&&m.read_at?' · okundu':''}</small></div>`; }).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı siz yazın.</div>'; ms.scrollTop=ms.scrollHeight; };
+  const dayLbl=d=>{ const t=new Date(d), n=new Date(); const diff=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/86400000); if(diff===0) return 'Bugün'; if(diff===1) return 'Dün'; if(diff<7) return t.toLocaleDateString('tr-TR',{weekday:'long'}); return t.toLocaleDateString('tr-TR',t.getFullYear()===n.getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'short',year:'numeric'}); };
+  const draw=list=>{ let last=''; ms.innerHTML=list.length?list.map(m=>{ const d=dayLbl(m.created_at); const sep=d!==last?`<div class="dsep"><span>${d}</span></div>`:''; last=d; const mine=m.sender_id===S.user.id; return sep+`<div class="b ${mine?'me':''}">${esc(m.body)}<small>${fT(m.created_at)}${mine?`<i class="tick${m.read_at?' rd':''}" aria-label="${m.read_at?'Okundu':'Gönderildi'}">${m.read_at?'✓✓':'✓'}</i>`:''}</small></div>`; }).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı siz yazın.</div>'; ms.scrollTop=ms.scrollHeight; };
   let list=await q(sb.from('messages').select('*').eq('client_id',clientId).order('created_at').limit(500));
   draw(list); sb.rpc('mark_messages_read',{p_client:clientId});
+  sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null).eq('link',isL()?'mesajlar:'+clientId:'mesajlar').then(refreshBadge);
   S.msgChan=sb.channel('m-'+clientId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'client_id=eq.'+clientId},p=>{ if(!list.find(x=>x.id===p.new.id)){ list.push(p.new); draw(list); if(p.new.sender_id!==S.user.id) sb.rpc('mark_messages_read',{p_client:clientId}); } }).subscribe();
   const cf=el.querySelector('#cf'); const ta=cf.b;
   const fit=()=>{ ta.style.height='44px'; ta.style.height=Math.min(ta.scrollHeight,140)+'px'; }; ta.addEventListener('input',fit);
@@ -640,8 +659,10 @@ function apRows(aps){
   return aps.length?aps.map(a=>`<div class="row">${dbox(a.requested_at)}<div class="grow"><div class="ttl">${esc(a.clients?.full_name||'')}: ${esc(a.topic)}</div><div class="sub">${fT(a.requested_at)} · ${MODE[a.mode]}${a.lawyer_note?' · '+esc(a.lawyer_note):''}</div><div class="actions" style="margin-top:8px;align-items:center">${apPill(a)}${a.status==='talep'?`<button class="btn s p" data-ap="${esc(a.id)}" data-s="onaylandi">Onayla</button><button class="btn s" data-ap="${esc(a.id)}" data-s="reddedildi">Uygun değil</button>`:''}</div></div></div>`).join(''):'<div class="empty">Randevu talebi yok.</div>';
 }
 function bindAps(v){
-  v.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>form({title:b.dataset.s==='onaylandi'?'Randevuyu onayla':'Talebi geri çevir',submit:b.dataset.s==='onaylandi'?'Onayla':'Gönder',fields:[{name:'n',label:'Müvekkile not (isteğe bağlı)',type:'textarea',hint:b.dataset.s==='onaylandi'?'Örn: Büroda görüşelim, kimliğinizi getirin.':'Örn: Perşembe 14:00 uygun mu?'}],
-    onSubmit:async x=>{ await q(sb.from('appointments').update({status:b.dataset.s,lawyer_note:x.n}).eq('id',b.dataset.ap)); toast('Müvekkile bildirildi.'); route(); }}));
+  v.querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{
+    if(b.dataset.s==='onaylandi'){ b.disabled=true; try{ await q(sb.from('appointments').update({status:'onaylandi'}).eq('id',b.dataset.ap)); toast('Randevu onaylandı, müvekkile bildirildi.'); route(); }catch(e){ fail(e); b.disabled=false; } return; }
+    form({title:'Talebi geri çevir',submit:'Müvekkile gönder',fields:[{name:'n',label:'Müvekkile not (isteğe bağlı)',type:'textarea',hint:'Örn: Perşembe 14:00 uygun mu?'}],
+    onSubmit:async x=>{ await q(sb.from('appointments').update({status:'reddedildi',lawyer_note:x.n}).eq('id',b.dataset.ap)); toast('Müvekkile bildirildi.'); route(); }}); });
 }
 
 /* ---------- lawyer views ---------- */
@@ -718,7 +739,8 @@ async mesajlar(v,id){
   const [cl,msgs]=await Promise.all([q(sb.from('clients').select('id,full_name,user_id').order('full_name')),q(sb.from('messages').select('client_id,sender_id,body,created_at,read_at').order('created_at',{ascending:false}).limit(1000))]);
   const info={}; msgs.forEach(m=>{ const o=info[m.client_id]=info[m.client_id]||{last:m,n:0}; if(m.sender_id!==S.user.id&&!m.read_at) o.n++; });
   const sorted=[...cl].sort((a,b)=>(info[b.id]?.last.created_at||'').localeCompare(info[a.id]?.last.created_at||''));
-  v.innerHTML=`<div class="hd"><div><h1>Mesajlar</h1><p>Müvekkillerinizle yazışmalar</p></div></div><div class="chatwrap ${id?'has':''}"><div class="convs">${sorted.length?sorted.map(c=>`<a href="#mesajlar/${esc(c.id)}" class="${c.id===id?'on':''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.full_name)}</b>${info[c.id]?.n&&c.id!==id?`<span class="pill red">${info[c.id].n}</span>`:''}</div><div class="sub hint" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${info[c.id]?esc(info[c.id].last.body):c.user_id?'Henüz mesaj yok':'Hesap açmadı'}</div></a>`).join(''):'<div class="empty">Müvekkil yok.</div>'}</div><div id="cp" style="display:flex;flex-direction:column;min-height:0">${id?'':'<div class="empty" style="margin:auto">Soldan bir müvekkil seçin.</div>'}</div></div>`;
+  const shortT=d=>{ const t=new Date(d), n=new Date(); const diff=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/86400000); return diff===0?fT(d):diff===1?'Dün':diff<7?t.toLocaleDateString('tr-TR',{weekday:'short'}):t.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'2-digit'}); };
+  v.innerHTML=`<div class="chatwrap ${id?'has':''}" id="cw2"><div class="convs">${sorted.length?sorted.map(c=>`<a href="#mesajlar/${esc(c.id)}" data-id="${esc(c.id)}" data-name="${esc(c.full_name)}" class="${c.id===id?'on':''}"><div class="cl2"><b>${esc(c.full_name)}</b><span class="ctime">${info[c.id]?shortT(info[c.id].last.created_at):''}</span></div><div class="cl2"><div class="sub hint">${info[c.id]?(info[c.id].last.sender_id===S.user.id?'Siz: ':'')+esc(info[c.id].last.body):c.user_id?'Henüz mesaj yok':'Hesap açmadı'}</div>${info[c.id]?.n&&c.id!==id?`<span class="pill red">${info[c.id].n}</span>`:''}</div></a>`).join(''):'<div class="empty">Müvekkil yok.</div>'}</div><div id="cp" style="display:flex;flex-direction:column;min-height:0">${id?'':'<div class="empty" style="margin:auto">Soldan bir müvekkil seçin.</div>'}</div></div>`;
   if(id){ const c=cl.find(x=>x.id===id); if(c) await chatPane(document.getElementById('cp'),id,c.full_name); }
 },
 async odemeler(v){
