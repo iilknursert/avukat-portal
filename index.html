@@ -82,7 +82,7 @@ textarea.i{min-height:96px;resize:vertical}
 .side .who b{color:#e9e7e3;display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .main{display:flex;flex-direction:column;min-height:100vh}
 .top{display:flex;align-items:center;gap:10px;padding:14px clamp(16px,3vw,36px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-.top .t{flex:1;font-weight:600;font-size:15px;color:var(--mute)}
+.top .t{flex:1;font-family:Newsreader,serif;font-weight:600;font-size:22px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--surf);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
 .badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .view{padding:clamp(18px,3vw,36px);max-width:1180px;width:100%}
@@ -98,7 +98,8 @@ textarea.i{min-height:96px;resize:vertical}
  .who .out{display:flex;margin-top:12px;width:100%;justify-content:flex-start;background:transparent;border-color:#34363c;color:#e9e7e3}
  .menu{display:grid}
  .top{padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));gap:4px}
- .top .t,.top #lo{display:none}
+ .top #lo,.mbrand{display:none!important}
+ .top .t{font-size:20px;padding-left:2px}
  .mbrand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
  .mbrand .seal{width:32px;height:32px;font-size:15px;flex:none}
  .mbrand b{font-family:Newsreader,serif;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -162,8 +163,17 @@ a.row:hover{background:var(--surf)}
 .b.me{align-self:flex-end;background:var(--acc);color:#fff;border-color:var(--acc)}
 .b small{display:block;font-size:11.5px;opacity:.7;margin-top:4px}
 .day{align-self:center;font-size:12px;color:var(--mute);margin:6px 0}
-.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--bg)}
-.composer textarea{flex:1;min-height:46px;max-height:140px}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.composer textarea{flex:1;min-height:44px;height:44px;max-height:140px;resize:none;border-radius:22px;padding:10px 16px}
+.composer .btn{border-radius:22px}
+.hd.bar{justify-content:flex-end;margin-bottom:16px}
+.fsec{font-family:Newsreader,serif;font-size:18px;margin:22px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+body.chatmode .main{height:100vh;height:100dvh;min-height:0}
+body.chatmode .view{flex:1;min-height:0;max-width:none;padding:0;display:flex;flex-direction:column}
+body.chatmode .chatwrap{flex:1;height:auto;min-height:0;border:0;border-radius:0}
+#cp>.chat{flex:1}
+@media(min-width:761px){.chat a[aria-label=Geri]{display:none}}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}.kpis .card{padding:14px}.kpis .kpi{font-size:22px}.kpis>.card:first-child:nth-last-child(3){grid-column:1/-1}.chrow{flex-wrap:wrap}.chrow>.grow{flex:1 1 100%}.chrow>div:last-child{flex:1 1 100%;flex-direction:row!important;justify-content:space-between;align-items:center!important}}
 @media(max-width:760px){.chatwrap{grid-template-columns:1fr;height:calc(100vh - 190px);height:calc(100dvh - 190px)}.chatwrap.has .convs{display:none}.chatwrap:not(.has):not(.solo) .chat{display:none}.convs{border-right:0}}
 
 /* modal + toast */
@@ -256,6 +266,7 @@ function modal(html){
   return ov;
 }
 function field(f){
+  if(f.type==='section') return `<h4 class="fsec">${esc(f.label)}</h4>`;
   const v=f.value ?? '';
   const req=f.required?' required':'';
   let inp;
@@ -272,7 +283,7 @@ function form({title, fields, submit='Kaydet', onSubmit}){
   fm.onsubmit=async e=>{
     e.preventDefault();
     const btn=fm.querySelector('.btn.p'); btn.disabled=true;
-    const vals={}; for(const f of fields){ const el=fm.elements[f.name]; vals[f.name]= f.type==='file' ? el.files[0] : el.value.trim(); }
+    const vals={}; for(const f of fields){ if(f.type==='section') continue; const el=fm.elements[f.name]; vals[f.name]= f.type==='file' ? el.files[0] : el.value.trim(); }
     try{ await onSubmit(vals); ov.remove(); }
     catch(err){ fm.querySelector('.err').textContent=err.message||String(err); btn.disabled=false; }
   };
@@ -399,9 +410,14 @@ async function route(){
   const fn=V[name]||V[def];
   const navName=V[name]?name:def;
   const all=[...CNAV,...LNAV,['bildirimler','Bildirimler'],['dosya','Dosya'],['musteri','Müvekkil']];
-  const title=(all.find(n=>n[0]===navName)||[0,''])[1];
+  const title=navName===def?(S.settings.office_name||'Hukuk Bürosu'):(all.find(n=>n[0]===navName)||[0,''])[1];
+  document.body.classList.toggle('chatmode',navName==='mesajlar');
   const v=shell(navName,title);
-  try{ await fn(v,param); }catch(e){ v.innerHTML=`<div class="empty">Sayfa yüklenemedi: ${esc(e.message)}</div>`; console.error(e); }
+  try{ await fn(v,param);
+    const keep=navName===def||navName==='dosya'||navName==='musteri'||(navName==='dosyalar'&&param);
+    const hd=keep?null:v.querySelector(':scope > .hd');
+    if(hd){ hd.firstElementChild?.remove(); if(hd.children.length) hd.classList.add('bar'); else hd.remove(); }
+  }catch(e){ v.innerHTML=`<div class="empty">Sayfa yüklenemedi: ${esc(e.message)}</div>`; console.error(e); }
 }
 window.addEventListener('hashchange',route);
 
@@ -423,8 +439,9 @@ async function chatPane(el, clientId, title){
   draw(list); sb.rpc('mark_messages_read',{p_client:clientId});
   S.msgChan=sb.channel('m-'+clientId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'client_id=eq.'+clientId},p=>{ if(!list.find(x=>x.id===p.new.id)){ list.push(p.new); draw(list); if(p.new.sender_id!==S.user.id) sb.rpc('mark_messages_read',{p_client:clientId}); } }).subscribe();
   const cf=el.querySelector('#cf'); const ta=cf.b;
+  const fit=()=>{ ta.style.height='44px'; ta.style.height=Math.min(ta.scrollHeight,140)+'px'; }; ta.addEventListener('input',fit);
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>760){ e.preventDefault(); cf.requestSubmit(); } });
-  cf.onsubmit=async e=>{ e.preventDefault(); const body=ta.value.trim(); if(!body) return; ta.value='';
+  cf.onsubmit=async e=>{ e.preventDefault(); const body=ta.value.trim(); if(!body) return; ta.value=''; fit();
     try{ const m=await q(sb.from('messages').insert({client_id:clientId,sender_id:S.user.id,body}).select().single()); if(!list.find(x=>x.id===m.id)){ list.push(m); draw(list);} }catch(err){ ta.value=body; fail(err); } };
 }
 async function download(d){
@@ -496,7 +513,7 @@ async odemeler(v){
   const sum=a=>a.reduce((t,c)=>t+Number(c.amount),0); const cname=id=>cases.find(c=>c.id===id)?.title;
   v.innerHTML=`<div class="hd"><div><h1>Ödemeler</h1><p>Vekalet ücreti, masraf avansı ve diğer ödemeleriniz</p></div></div>
   <div class="two"><div>
-   <div class="grid" style="margin-bottom:16px"><div class="card"><div class="lbl">Ödenecek</div><div class="kpi" style="color:var(--acc)">${money(sum(open))}</div></div><div class="card"><div class="lbl">Ödenen</div><div class="kpi">${money(sum(paid))}</div></div></div>
+   <div class="grid kpis" style="margin-bottom:16px"><div class="card"><div class="lbl">Ödenecek</div><div class="kpi" style="color:var(--acc)">${money(sum(open))}</div></div><div class="card"><div class="lbl">Ödenen</div><div class="kpi">${money(sum(paid))}</div></div></div>
    <div class="card w list">${chs.length?chs.map(c=>`<div class="row"><div class="grow"><div class="ttl">${esc(c.description)}</div><div class="sub">${CKIND[c.kind]}${cname(c.case_id)?' · '+esc(cname(c.case_id)):''}${c.due_date&&c.status!=='odendi'?' · Son ödeme: '+fDue(c.due_date):''}${c.paid_at?' · Ödendi: '+fD(c.paid_at):''}</div><div style="margin-top:6px">${chPill(c)}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><div class="amt">${money(c.amount)}</div>${c.status==='bekliyor'&&!c.client_reported_at?`<button class="btn s" data-rp="${esc(c.id)}">Ödedim</button>`:''}</div></div>`).join(''):'<div class="empty">Ödeme kaydınız yok.</div>'}</div>
   </div>
   <div class="card"><h3>Havale / EFT bilgileri</h3>${s.iban?`<div class="lbl">IBAN</div><div class="iban" id="ib">${esc(s.iban)}</div><button class="btn s" id="cp" style="margin:8px 0 14px">IBAN’ı kopyala</button><div class="lbl">Alıcı</div><p style="margin:2px 0 10px;font-weight:600">${esc(s.account_holder)}</p>${s.bank_name?`<div class="lbl">Banka</div><p style="margin:2px 0 10px">${esc(s.bank_name)}</p>`:''}${s.payment_note?`<p class="hint">${esc(s.payment_note)}</p>`:''}<p class="hint">Ödemeyi yaptıktan sonra ilgili satırdaki “Ödedim” düğmesine basın; avukatınız kontrol edip onaylayacak.</p>`:'<p class="hint">Avukatınız henüz banka bilgilerini eklemedi.</p>'}</div></div>`;
@@ -574,19 +591,24 @@ async function chargeForm(pre={}){
    onSubmit:async x=>{ const amt=Number(String(x.amount).replace(',','.')); if(!(amt>0)) throw new Error('Geçerli bir tutar girin.'); await q(sb.from('charges').insert({...x,client_id:x.client_id||pre.client_id,amount:amt,due_date:x.due_date||null})); toast('Ödeme kaydı eklendi.'); route(); }});
 }
 function clientForm(c={}){
-  form({title:c.id?'Müvekkili düzenle':'Yeni müvekkil',fields:[{name:'full_name',label:'Ad soyad',value:c.full_name,required:true},{name:'email',label:'E-posta',type:'email',value:c.email,required:true,hint:'Müvekkil bu e-posta ile hesap açınca dosyalarını görür.'},{name:'phone',label:'Telefon',type:'tel',value:c.phone},{name:'address',label:'Adres',value:c.address},{name:'notes',label:'Özel not (sadece siz görürsünüz)',type:'textarea',value:c.notes}],
-   onSubmit:async x=>{ x.email=x.email.toLowerCase();
-     const r=c.id?await sb.from('clients').update(x).eq('id',c.id):await sb.from('clients').insert(x).select().single();
+  const base=[{name:'full_name',label:'Ad soyad',value:c.full_name,required:true},{name:'email',label:'E-posta',type:'email',value:c.email,required:true,hint:'Müvekkil bu e-posta ile hesap açınca dosyalarını görür.'},{name:'phone',label:'Telefon',type:'tel',value:c.phone},{name:'address',label:'Adres',value:c.address},{name:'notes',label:'Özel not (sadece siz görürsünüz)',type:'textarea',value:c.notes}];
+  const first=c.id?[]:[{type:'section',name:'_s',label:'İlk dosya'},{name:'k_title',label:'Dosya adı',required:true,hint:'Örn: Boşanma davası'},{name:'k_type',label:'Dava türü'},{name:'k_court',label:'Mahkeme / merci'},{name:'k_no',label:'Esas no'},{name:'k_opp',label:'Karşı taraf'},{name:'k_status',label:'Durum',type:'select',options:STATUSES.map(s=>[s,s]),value:'Devam ediyor'},{name:'k_desc',label:'Açıklama (müvekkil görecek)',type:'textarea'}];
+  form({title:c.id?'Müvekkili düzenle':'Yeni müvekkil',submit:c.id?'Kaydet':'Müvekkili ve dosyayı kaydet',fields:[...base,...first],
+   onSubmit:async x=>{ const cl={full_name:x.full_name,email:x.email.toLowerCase(),phone:x.phone,address:x.address,notes:x.notes};
+     const r=c.id?await sb.from('clients').update(cl).eq('id',c.id):await sb.from('clients').insert(cl).select().single();
      if(r.error) throw new Error(r.error.code==='23505'?'Bu e-posta ile kayıtlı bir müvekkil zaten var.':r.error.message);
-     toast(c.id?'Kaydedildi.':'Müvekkil eklendi.'); if(c.id) route(); else location.hash='musteri/'+r.data.id; }});
+     if(c.id){ toast('Kaydedildi.'); route(); return; }
+     const k=await sb.from('cases').insert({client_id:r.data.id,title:x.k_title,case_type:x.k_type,court:x.k_court,case_no:x.k_no,opposing_party:x.k_opp,status:x.k_status,description:x.k_desc});
+     toast(k.error?'Müvekkil eklendi ama dosya açılamadı: '+k.error.message:'Müvekkil ve ilk dosyası eklendi.'); location.hash='musteri/'+r.data.id; }});
 }
 function payToggle(b){ const id=b.dataset.pay, paid=b.dataset.v==='1';
   return async()=>{ try{ await q(sb.from('charges').update(paid?{status:'odendi',paid_at:new Date().toISOString()}:{status:'bekliyor',paid_at:null,client_reported_at:null}).eq('id',id)); toast(paid?'Ödendi olarak işaretlendi.':'Geri alındı.'); route(); }catch(e){ fail(e); } }; }
 function chargeRows(chs, showClient){
-  return chs.length?chs.map(c=>`<div class="row"><div class="grow"><div class="ttl">${esc(c.description)}</div><div class="sub">${showClient?`<a href="#musteri/${esc(c.client_id)}">${esc(c.clients?.full_name)}</a> · `:''}${CKIND[c.kind]}${c.due_date?' · Vade: '+fDue(c.due_date):''}${c.client_reported_at?' · Bildirim: '+fD(c.client_reported_at):''}</div><div style="margin-top:6px">${chPill(c)}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><div class="amt">${money(c.amount)}</div><div class="actions">${c.status==='bekliyor'?`<button class="btn s p" data-pay="${esc(c.id)}" data-v="1">Ödendi</button>`:`<button class="btn s" data-pay="${esc(c.id)}" data-v="0">Geri al</button>`}<button class="btn s g d" data-dc="${esc(c.id)}">Sil</button></div></div></div>`).join(''):'<div class="empty">Kayıt yok.</div>';
+  return chs.length?chs.map(c=>`<div class="row chrow"><div class="grow"><div class="ttl">${esc(c.description)}</div><div class="sub">${showClient?`<a href="#musteri/${esc(c.client_id)}">${esc(c.clients?.full_name)}</a> · `:''}${CKIND[c.kind]}${c.due_date?' · Vade: '+fDue(c.due_date):''}${c.client_reported_at?' · Bildirim: '+fD(c.client_reported_at):''}${c.last_reminded_at&&c.status==='bekliyor'?' · Hatırlatıldı: '+fD(c.last_reminded_at):''}</div><div style="margin-top:6px">${chPill(c)}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><div class="amt">${money(c.amount)}</div><div class="actions">${c.status==='bekliyor'?`<button class="btn s" data-rm="${esc(c.id)}">Hatırlat</button><button class="btn s p" data-pay="${esc(c.id)}" data-v="1">Ödendi</button>`:`<button class="btn s" data-pay="${esc(c.id)}" data-v="0">Geri al</button>`}<button class="btn s g d" data-dc="${esc(c.id)}">Sil</button></div></div></div>`).join(''):'<div class="empty">Kayıt yok.</div>';
 }
 function bindCharges(v){
   v.querySelectorAll('[data-pay]').forEach(b=>b.onclick=payToggle(b));
+  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const r=await q(sb.rpc('remind_payment',{p_charge:b.dataset.rm})); toast(r==='ok'?'Ödeme hatırlatması müvekkile gönderildi.':r==='hesap_yok'?'Müvekkil henüz hesap açmadı; önce davet mesajını gönderin.':r==='odendi'?'Bu ödeme zaten kapanmış.':'Gönderilemedi.'); if(r==='ok') route(); }catch(e){ fail(e); } b.disabled=false; });
   v.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>confirmBox('Bu ödeme kaydı silinecek.',async()=>{ await q(sb.from('charges').delete().eq('id',b.dataset.dc)); route(); }));
 }
 function apRows(aps){
@@ -680,7 +702,7 @@ async odemeler(v){
   const m0=new Date(); m0.setDate(1); m0.setHours(0,0,0,0);
   const month=chs.filter(c=>c.status==='odendi'&&c.paid_at&&new Date(c.paid_at)>=m0);
   v.innerHTML=`<div class="hd"><div><h1>Ödemeler</h1><p>Vekalet ücretleri, masraflar ve tahsilatlar</p></div><button class="btn p" id="nch">Ödeme kaydı ekle</button></div>
-  <div class="grid" style="margin-bottom:16px"><div class="card"><div class="lbl">Bekleyen alacak</div><div class="kpi" style="color:var(--acc)">${money(sum(open))}</div></div><div class="card"><div class="lbl">Bu ay tahsil edilen</div><div class="kpi">${money(sum(month))}</div></div><div class="card"><div class="lbl">Gecikmiş</div><div class="kpi">${money(sum(open.filter(c=>c.due_date&&c.due_date<today())))}</div></div></div>
+  <div class="grid kpis" style="margin-bottom:16px"><div class="card"><div class="lbl">Bekleyen alacak</div><div class="kpi" style="color:var(--acc)">${money(sum(open))}</div></div><div class="card"><div class="lbl">Bu ay tahsil edilen</div><div class="kpi">${money(sum(month))}</div></div><div class="card"><div class="lbl">Gecikmiş</div><div class="kpi">${money(sum(open.filter(c=>c.due_date&&c.due_date<today())))}</div></div></div>
   <div class="tabs" id="tb">${[['b','Bekleyen'],['r','Bildirilen'],['o','Ödenen'],['a','Tümü']].map((t,i)=>`<button class="${i?'':'on'}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div class="card w list" id="cl"></div>`;
   const draw=t=>{ const f=chs.filter(c=>t==='a'||(t==='b'&&c.status==='bekliyor')||(t==='r'&&c.status==='bekliyor'&&c.client_reported_at)||(t==='o'&&c.status==='odendi')); document.getElementById('cl').innerHTML=chargeRows(f,true); bindCharges(v); };
   draw('b');
